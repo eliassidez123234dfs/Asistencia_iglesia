@@ -1,0 +1,83 @@
+import '../../core/dates.dart';
+import '../../domain/sync_status.dart';
+
+/// Conteo total de asistentes para una ocurrencia.
+class AttendanceRecord {
+  const AttendanceRecord({
+    required this.id,
+    required this.occurrenceId,
+    required this.total,
+    required this.recordedAt,
+    required this.clientUpdatedAt,
+    required this.revision,
+    required this.syncStatus,
+    this.recordedBy,
+    this.serverUpdatedAt,
+    this.lastError,
+  });
+
+  final String id;
+  final String occurrenceId;
+  final int total;
+  final String? recordedBy;
+  final DateTime recordedAt;
+  final DateTime clientUpdatedAt;
+  final DateTime? serverUpdatedAt;
+  final int revision;
+  final SyncStatus syncStatus;
+  final String? lastError;
+
+  AttendanceRecord copyWith({
+    int? total,
+    String? recordedBy,
+    DateTime? recordedAt,
+    DateTime? clientUpdatedAt,
+    DateTime? serverUpdatedAt,
+    int? revision,
+    SyncStatus? syncStatus,
+    String? lastError,
+  }) {
+    return AttendanceRecord(
+      id: id,
+      occurrenceId: occurrenceId,
+      total: total ?? this.total,
+      recordedBy: recordedBy ?? this.recordedBy,
+      recordedAt: recordedAt ?? this.recordedAt,
+      clientUpdatedAt: clientUpdatedAt ?? this.clientUpdatedAt,
+      serverUpdatedAt: serverUpdatedAt ?? this.serverUpdatedAt,
+      revision: revision ?? this.revision,
+      syncStatus: syncStatus ?? this.syncStatus,
+      lastError: lastError ?? this.lastError,
+    );
+  }
+
+  Map<String, Object?> toMap() => {
+        'id': id,
+        'occurrence_id': occurrenceId,
+        'total': total,
+        'recorded_by': recordedBy,
+        'recorded_at': isoDateTime(recordedAt),
+        'client_updated_at': isoDateTime(clientUpdatedAt),
+        'server_updated_at':
+            serverUpdatedAt == null ? null : isoDateTime(serverUpdatedAt!),
+        'revision': revision,
+        'sync_status': syncStatus.code,
+        'last_error': lastError,
+      };
+
+  factory AttendanceRecord.fromMap(Map<String, Object?> map) =>
+      AttendanceRecord(
+        id: map['id']! as String,
+        occurrenceId: map['occurrence_id']! as String,
+        total: map['total']! as int,
+        recordedBy: map['recorded_by'] as String?,
+        recordedAt: parseIsoDateTime(map['recorded_at']! as String),
+        clientUpdatedAt: parseIsoDateTime(map['client_updated_at']! as String),
+        serverUpdatedAt: map['server_updated_at'] == null
+            ? null
+            : parseIsoDateTime(map['server_updated_at']! as String),
+        revision: map['revision'] as int? ?? 1,
+        syncStatus: SyncStatus.fromCode(map['sync_status'] as String?),
+        lastError: map['last_error'] as String?,
+      );
+}
