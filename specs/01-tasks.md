@@ -25,7 +25,7 @@ Una tarea a la vez. Cada una termina con verificación, `PROGRESS.md` actualizad
 
 ## Épica E — Entrega
 
-- [ ] **T-010** APK de release + guía de instalación y pruebas en Android.
+- [~] **T-010** APK de release + guía de instalación y pruebas en Android. *APK generado y guía escrita; falta instalación/pruebas en dispositivo físico.*
 - [ ] **T-011** Guía de compilación/firma iOS (requiere macOS + cuenta Apple del dueño).
 
 ## Criterios de aceptación

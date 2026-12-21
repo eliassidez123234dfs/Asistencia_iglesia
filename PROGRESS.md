@@ -7,9 +7,9 @@
 
 - **Fecha:** 2026-12-21
 - **Última tarea cerrada:** T-008 (motor de sincronización + RPC Supabase; probado con gateway simulado)
-- **Tarea en curso:** T-009 (sincronización en segundo plano / verificación APK)
-- **Siguiente paso exacto:** verificar APK de release, probar en dispositivo Android, luego tarea de fondo oportunista (workmanager) y guía iOS.
-- **Estado del build:** `flutter analyze` limpio · 22 pruebas OK · APK de release en compilación.
+- **Tarea en curso:** T-009 (tarea nativa en segundo plano) · T-010 (probar APK en dispositivo)
+- **Siguiente paso exacto:** el dueño instala y prueba el APK en Android; luego agregar tarea de fondo oportunista (workmanager) y completar la guía iOS. Supabase sigue bloqueado por credenciales/decisión del dueño.
+- **Estado del build:** `flutter analyze` limpio · 22 pruebas OK · **APK de release generado** en `build/app/outputs/flutter-apk/app-release.apk` (57,7 MB, SHA-256 `6c75707973c8d3751ed1…`). Sin dispositivo Android conectado aún, falta probarlo físicamente.
 - **Bloqueos externos:**
   - 🙋 DUEÑO: crear el proyecto Supabase y entregar URL + clave pública (`anon`) por canal seguro. **Nunca** compartir `service_role`.
   - 🙋 DUEÑO: decidir el mecanismo de autorización remota (ver `docs/supabase.md`). Hasta decidirlo NO se publica en producción ni se agregan políticas RLS abiertas.
