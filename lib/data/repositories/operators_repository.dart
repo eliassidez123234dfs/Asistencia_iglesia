@@ -42,6 +42,7 @@ class OperatorsRepository {
   Future<Operator> create({
     required String name,
     required String actor,
+    bool isAdmin = false,
     DateTime? now,
   }) async {
     final timestamp = now ?? DateTime.now();
@@ -49,6 +50,7 @@ class OperatorsRepository {
       id: newId(),
       name: name.trim(),
       active: true,
+      isAdmin: isAdmin,
       createdAt: timestamp,
       updatedAt: timestamp,
     );
@@ -153,6 +155,52 @@ class OperatorsRepository {
         entity: 'operators',
         entityId: id,
         action: active ? 'activar' : 'desactivar',
+        before: previous.toMap(),
+        after: updated.toMap(),
+        now: timestamp,
+      );
+      await OutboxWriter.enqueue(
+        txn,
+        deviceId: deviceId,
+        entity: 'operators',
+        entityId: id,
+        operation: 'upsert',
+        payload: updated.toMap(),
+        now: timestamp,
+      );
+    });
+    return updated;
+  }
+
+  Future<Operator> setAdmin({
+    required String id,
+    required bool isAdmin,
+    required String actor,
+    DateTime? now,
+  }) async {
+    final timestamp = now ?? DateTime.now();
+    final db = await _database.database;
+    late Operator updated;
+    await db.transaction((txn) async {
+      final previous = await _require(txn, id);
+      updated = previous.copyWith(
+        isAdmin: isAdmin,
+        updatedAt: timestamp,
+        revision: previous.revision + 1,
+      );
+      await txn.update(
+        'operators',
+        updated.toMap(),
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+      await AuditWriter.record(
+        txn,
+        deviceId: deviceId,
+        actor: actor,
+        entity: 'operators',
+        entityId: id,
+        action: isAdmin ? 'hacer administrador' : 'quitar administrador',
         before: previous.toMap(),
         after: updated.toMap(),
         now: timestamp,

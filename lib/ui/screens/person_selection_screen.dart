@@ -9,6 +9,7 @@ import '../../state/app_state.dart';
 import '../widgets/bottom_padding.dart';
 import '../widgets/flow_steps.dart';
 import 'admin_gate_screen.dart';
+import 'admin_home_screen.dart';
 import 'register_attendance_screen.dart';
 
 /// Paso 2 del flujo: elegir quién registra y, opcionalmente, un apoyo.
@@ -42,7 +43,12 @@ class _PersonSelectionScreenState extends State<PersonSelectionScreen> {
       _loading = false;
       final record = widget.item.record;
       final recorder = record?.recordedBy;
-      if (recorder != null && operators.any((o) => o.id == recorder)) {
+      final session = state.sessionOperator;
+      if (record == null &&
+          session != null &&
+          operators.any((o) => o.id == session.id)) {
+        _selectedOperatorId = session.id;
+      } else if (recorder != null && operators.any((o) => o.id == recorder)) {
         _selectedOperatorId = recorder;
       }
       final support = record?.supportBy;
@@ -55,8 +61,13 @@ class _PersonSelectionScreenState extends State<PersonSelectionScreen> {
   }
 
   Future<void> _openAdmin() async {
+    final state = context.read<AppState>();
     await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const AdminGateScreen()),
+      MaterialPageRoute<void>(
+        builder: (_) => state.canManage
+            ? const AdminHomeScreen()
+            : const AdminGateScreen(),
+      ),
     );
     if (!mounted) return;
     setState(() => _loading = true);
@@ -206,14 +217,16 @@ class _PersonSelectionScreenState extends State<PersonSelectionScreen> {
                                       color: scheme.onSecondaryContainer,
                                     ),
                                   ),
-                                  const SizedBox(height: 10),
-                                  OutlinedButton.icon(
-                                    onPressed: _openAdmin,
-                                    icon: const Icon(
-                                      Icons.admin_panel_settings_outlined,
+                                  if (context.watch<AppState>().canManage) ...[
+                                    const SizedBox(height: 10),
+                                    OutlinedButton.icon(
+                                      onPressed: _openAdmin,
+                                      icon: const Icon(
+                                        Icons.admin_panel_settings_outlined,
+                                      ),
+                                      label: const Text('Abrir administración'),
                                     ),
-                                    label: const Text('Abrir administración'),
-                                  ),
+                                  ],
                                 ],
                               ),
                             )

@@ -206,6 +206,7 @@ class ConflictsRepository {
             const [
               'name',
               'active',
+              'is_admin',
               'created_at',
               'updated_at',
               'revision',
@@ -226,7 +227,7 @@ class ConflictsRepository {
     for (final column in columns) {
       if (!remote.containsKey(column)) continue;
       final value = remote[column];
-      if (column == 'active') {
+      if (column == 'active' || column == 'is_admin') {
         values[column] = value == true || value == 1 ? 1 : 0;
       } else if (column == 'weekdays' && value == null) {
         values[column] = 0;

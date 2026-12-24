@@ -16,6 +16,7 @@ class SetupPinScreen extends StatefulWidget {
 }
 
 class _SetupPinScreenState extends State<SetupPinScreen> {
+  final _name = TextEditingController();
   final _pin = TextEditingController();
   final _confirm = TextEditingController();
   String? _error;
@@ -23,14 +24,20 @@ class _SetupPinScreenState extends State<SetupPinScreen> {
 
   @override
   void dispose() {
+    _name.dispose();
     _pin.dispose();
     _confirm.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
+    final name = _name.text.trim();
     final pin = _pin.text.trim();
     final confirm = _confirm.text.trim();
+    if (name.isEmpty) {
+      setState(() => _error = 'Escriba el nombre del administrador.');
+      return;
+    }
     if (!SecurityRepository.isValidPin(pin)) {
       setState(() => _error = 'El PIN debe tener entre 4 y 6 dígitos.');
       return;
@@ -46,6 +53,11 @@ class _SetupPinScreenState extends State<SetupPinScreen> {
     final state = context.read<AppState>();
     try {
       final code = await state.security.configurePin(pin);
+      await state.operators.create(
+        name: name,
+        isAdmin: true,
+        actor: 'Administración',
+      );
       await state.refreshSecurity();
       if (!mounted) return;
       await Navigator.of(context).pushReplacement(
@@ -56,7 +68,7 @@ class _SetupPinScreenState extends State<SetupPinScreen> {
     } catch (e) {
       setState(() {
         _busy = false;
-        _error = 'No se pudo guardar el PIN. Intente de nuevo.';
+        _error = 'No se pudo guardar la configuración. Intente de nuevo.';
       });
     }
   }
@@ -85,19 +97,21 @@ class _SetupPinScreenState extends State<SetupPinScreen> {
               ),
               const SizedBox(height: 8),
               const Text(
-                'La recepción no necesita iniciar sesión: podrá registrar la '
-                'asistencia directamente. Solo la sección de administración '
-                'estará protegida con este PIN.',
+                'Cada hermano elegirá su nombre al abrir la aplicación. El '
+                'administrador deberá ingresar este PIN después de elegirlo.',
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 8),
-              Text(
-                'No hay cultos ni hermanos precargados; usted los configurará '
-                'después de crear el PIN.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+              const SizedBox(height: 20),
+              TextField(
+                controller: _name,
+                textInputAction: TextInputAction.next,
+                textCapitalization: TextCapitalization.words,
+                decoration: const InputDecoration(
+                  labelText: 'Nombre del administrador',
+                  prefixIcon: Icon(Icons.person_outline),
+                ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 12),
               TextField(
                 controller: _pin,
                 textInputAction: TextInputAction.next,

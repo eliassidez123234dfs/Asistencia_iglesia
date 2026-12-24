@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../../state/app_state.dart';
 import '../widgets/bottom_padding.dart';
-import 'reception_screen.dart';
+import 'start_session_screen.dart';
 
 /// Muestra el código de recuperación una sola vez (RF-01, RF-02).
 class RecoveryCodeScreen extends StatefulWidget {
@@ -32,8 +32,9 @@ class _RecoveryCodeScreenState extends State<RecoveryCodeScreen> {
     await state.settings.setBool(SettingsRepository.recoveryAcknowledgedKey, true);
     if (!mounted) return;
     if (widget.firstRun) {
+      state.endSession();
       Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute<void>(builder: (_) => const ReceptionScreen()),
+        MaterialPageRoute<void>(builder: (_) => const StartSessionScreen()),
         (_) => false,
       );
     } else {

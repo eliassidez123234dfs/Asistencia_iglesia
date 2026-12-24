@@ -93,8 +93,41 @@ class _AdminOperatorsScreenState extends State<AdminOperatorsScreen> {
     await _load();
   }
 
+  int get _activeAdminCount =>
+      _operators.where((person) => person.active && person.isAdmin).length;
+
+  Future<void> _toggleAdmin(Operator person) async {
+    final makingAdmin = !person.isAdmin;
+    if (!makingAdmin && person.active && _activeAdminCount <= 1) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Debe existir al menos un administrador activo.'),
+        ),
+      );
+      return;
+    }
+    await context.read<AppState>().operators.setAdmin(
+          id: person.id,
+          isAdmin: makingAdmin,
+          actor: _actor,
+        );
+    await _load();
+  }
+
   Future<void> _toggle(Operator operator) async {
     final activating = !operator.active;
+    if (!activating && operator.isAdmin && _activeAdminCount <= 1) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'No puede desactivar al último administrador activo.',
+          ),
+        ),
+      );
+      return;
+    }
     if (!activating) {
       final confirmed = await showDialog<bool>(
         context: context,
@@ -132,7 +165,32 @@ class _AdminOperatorsScreenState extends State<AdminOperatorsScreen> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Hermanos de recepción')),
+      appBar: AppBar(
+        title: const Text('Hermanos de recepción'),
+        actions: [
+          IconButton(
+            tooltip: 'Cómo funciona el administrador',
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (dialogContext) => AlertDialog(
+                title: const Text('Administrador'),
+                content: const Text(
+                  'Los hermanos marcados como administrador pedirán su PIN al '
+                  'elegir su nombre al iniciar la sesión. Solo ellos verán el '
+                  'acceso a administración.',
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(dialogContext).pop(),
+                    child: const Text('Entendido'),
+                  ),
+                ],
+              ),
+            ),
+            icon: const Icon(Icons.help_outline),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _add,
         icon: const Icon(Icons.person_add_alt_1),
@@ -162,6 +220,12 @@ class _AdminOperatorsScreenState extends State<AdminOperatorsScreen> {
                     return Card(
                       child: ListTile(
                         leading: CircleAvatar(
+                          backgroundColor: person.isAdmin
+                              ? scheme.tertiaryContainer
+                              : null,
+                          foregroundColor: person.isAdmin
+                              ? scheme.onTertiaryContainer
+                              : null,
                           child: Text(
                             person.name.isEmpty
                                 ? '?'
@@ -177,13 +241,45 @@ class _AdminOperatorsScreenState extends State<AdminOperatorsScreen> {
                               : scheme.onSurface.withValues(alpha: 0.45),
                           ),
                         ),
-                        subtitle: Text(
-                          person.active ? 'Activo' : 'Inactivo (no aparece en recepción)',
+                        subtitle: Wrap(
+                          spacing: 6,
+                          children: [
+                            Text(
+                              person.active
+                                  ? 'Activo'
+                                  : 'Inactivo (no aparece en recepción)',
+                            ),
+                            if (person.isAdmin)
+                              Text(
+                                '· Administrador',
+                                style: TextStyle(
+                                  color: scheme.tertiary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                          ],
                         ),
                         onTap: () => _edit(person),
-                        trailing: Switch(
-                          value: person.active,
-                          onChanged: (_) => _toggle(person),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              tooltip: person.isAdmin
+                                  ? 'Quitar administrador'
+                                  : 'Hacer administrador',
+                              onPressed: () => _toggleAdmin(person),
+                              icon: Icon(
+                                person.isAdmin
+                                    ? Icons.admin_panel_settings
+                                    : Icons.admin_panel_settings_outlined,
+                                color: person.isAdmin ? scheme.tertiary : null,
+                              ),
+                            ),
+                            Switch(
+                              value: person.active,
+                              onChanged: (_) => _toggle(person),
+                            ),
+                          ],
                         ),
                       ),
                     );

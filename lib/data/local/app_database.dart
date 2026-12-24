@@ -14,7 +14,7 @@ class AppDatabase {
   final String? _databasePath;
   Database? _db;
 
-  static const int schemaVersion = 3;
+  static const int schemaVersion = 4;
 
   Future<Database> get database async {
     final existing = _db;
@@ -54,6 +54,7 @@ class AppDatabase {
         id TEXT PRIMARY KEY,
         name TEXT NOT NULL,
         active INTEGER NOT NULL DEFAULT 1,
+        is_admin INTEGER NOT NULL DEFAULT 0,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
         revision INTEGER NOT NULL DEFAULT 1
@@ -200,6 +201,11 @@ class AppDatabase {
     if (oldVersion < 3) {
       await db.execute(
         'ALTER TABLE attendance_records ADD COLUMN support_by TEXT',
+      );
+    }
+    if (oldVersion < 4) {
+      await db.execute(
+        'ALTER TABLE operators ADD COLUMN is_admin INTEGER NOT NULL DEFAULT 0',
       );
     }
   }

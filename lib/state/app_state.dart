@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../core/security.dart';
 import '../data/local/app_database.dart';
+import '../data/models/operator.dart';
 import '../data/repositories/attendance_repository.dart';
 import '../data/repositories/audit_repository.dart';
 import '../data/repositories/conflicts_repository.dart';
@@ -37,7 +38,16 @@ class AppState extends ChangeNotifier {
 
   bool ready = false;
   bool hasPin = false;
+  bool hasAdmin = false;
+  Operator? _sessionOperator;
+  bool _adminUnlocked = false;
   StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
+
+  /// Hermano elegido al iniciar la sesión actual.
+  Operator? get sessionOperator => _sessionOperator;
+
+  /// Solo el administrador que ya validó su PIN puede abrir administración.
+  bool get canManage => (_sessionOperator?.isAdmin ?? false) && _adminUnlocked;
 
   Future<void> init() async {
     settings = SettingsRepository(database);
@@ -53,13 +63,36 @@ class AppState extends ChangeNotifier {
       settings: settings,
       outbox: outbox,
     );
-    hasPin = await security.isConfigured();
+    await refreshSecurity();
     ready = true;
     notifyListeners();
   }
 
   Future<void> refreshSecurity() async {
     hasPin = await security.isConfigured();
+    hasAdmin = (await operators.listActive()).any((o) => o.isAdmin);
+    final session = _sessionOperator;
+    if (session != null) {
+      final updated = await operators.findById(session.id);
+      if (updated != null) {
+        _sessionOperator = updated;
+        if (!updated.active || !updated.isAdmin) _adminUnlocked = false;
+      }
+    }
+    notifyListeners();
+  }
+
+  /// Inicia la sesión del hermano elegido en la pantalla inicial.
+  void startSession(Operator operator, {bool adminVerified = false}) {
+    _sessionOperator = operator;
+    _adminUnlocked = operator.isAdmin && adminVerified;
+    notifyListeners();
+  }
+
+  /// Cierra la sesión y vuelve a la selección de hermano.
+  void endSession() {
+    _sessionOperator = null;
+    _adminUnlocked = false;
     notifyListeners();
   }
 
