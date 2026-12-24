@@ -11,13 +11,21 @@ import '../../domain/attendance_views.dart';
 import '../../state/app_state.dart';
 import '../widgets/bottom_padding.dart';
 import '../widgets/counter_stepper.dart';
+import '../widgets/flow_steps.dart';
 import '../widgets/sync_status_chip.dart';
 
-/// RF-05 y RF-06: seleccionar registrador y contar asistentes por categoría.
+/// RF-05 y RF-06: contar asistentes por categoría con la persona ya elegida.
 class RegisterAttendanceScreen extends StatefulWidget {
-  const RegisterAttendanceScreen({super.key, required this.item});
+  const RegisterAttendanceScreen({
+    super.key,
+    required this.item,
+    required this.operatorId,
+    this.supportOperatorId,
+  });
 
   final DayOccurrence item;
+  final String operatorId;
+  final String? supportOperatorId;
 
   @override
   State<RegisterAttendanceScreen> createState() =>
@@ -28,9 +36,9 @@ class _RegisterAttendanceScreenState extends State<RegisterAttendanceScreen> {
   final _formKey = GlobalKey<FormState>();
   late AttendanceRecord? _record;
   late AttendanceCounts _counts;
-  List<Operator> _operators = const [];
+  Operator? _operator;
+  Operator? _supportOperator;
   List<RevisionView> _revisions = const [];
-  String? _selectedOperatorId;
   bool _loading = true;
   bool _saving = false;
   String? _error;
@@ -45,21 +53,22 @@ class _RegisterAttendanceScreenState extends State<RegisterAttendanceScreen> {
 
   Future<void> _load() async {
     final state = context.read<AppState>();
-    final operators = await state.operators.listActive();
+    final operator = await state.operators.findById(widget.operatorId);
+    final supportId = widget.supportOperatorId;
+    final support = supportId == null
+        ? null
+        : await state.operators.findById(supportId);
     final revisions = _record == null
         ? <RevisionView>[]
         : await state.attendance.revisionsFor(_record!.id);
     if (!mounted) return;
     setState(() {
-      _operators = operators;
+      _operator = operator;
+      _supportOperator = support;
       _revisions = revisions;
       _loading = false;
-      final currentRecorder = _record?.recordedBy;
-      if (currentRecorder != null &&
-          operators.any((o) => o.id == currentRecorder)) {
-        _selectedOperatorId = currentRecorder;
-      } else if (operators.length == 1) {
-        _selectedOperatorId = operators.single.id;
+      if (operator == null) {
+        _error = 'No se encontró a la persona seleccionada.';
       }
     });
   }
@@ -70,9 +79,9 @@ class _RegisterAttendanceScreenState extends State<RegisterAttendanceScreen> {
 
   Future<void> _save() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    final operatorId = _selectedOperatorId;
-    if (operatorId == null) {
-      setState(() => _error = 'Seleccione quién está registrando.');
+    final operator = _operator;
+    if (operator == null) {
+      setState(() => _error = 'No se encontró a la persona seleccionada.');
       return;
     }
     setState(() {
@@ -81,11 +90,11 @@ class _RegisterAttendanceScreenState extends State<RegisterAttendanceScreen> {
     });
     final state = context.read<AppState>();
     try {
-      final operator = _operators.firstWhere((o) => o.id == operatorId);
       final saved = await state.attendance.saveCount(
         occurrenceId: widget.item.occurrence.id,
         counts: _counts,
-        operatorId: operatorId,
+        operatorId: operator.id,
+        supportOperatorId: _supportOperator?.id,
         actor: operator.name,
       );
       if (!mounted) return;
@@ -121,15 +130,20 @@ class _RegisterAttendanceScreenState extends State<RegisterAttendanceScreen> {
     final record = _record;
     final leader = service.leader;
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final legacyTotal =
         record != null && record.counts == null && record.total > 0;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Registrar asistencia')),
       body: SafeArea(top: true, left: true, right: true, bottom: false,
-        child: _loading
-            ? const Center(child: CircularProgressIndicator())
-            : SingleChildScrollView(
+        child: Column(
+          children: [
+            const FlowSteps(currentStep: 3),
+            Expanded(
+              child: _loading
+                  ? const Center(child: CircularProgressIndicator())
+                  : SingleChildScrollView(
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 padding: EdgeInsets.all(16).copyWith(
@@ -163,6 +177,49 @@ class _RegisterAttendanceScreenState extends State<RegisterAttendanceScreen> {
                                     ? 'Responsable del culto: sin asignar'
                                     : 'Responsable del culto: $leader',
                               ),
+                              const SizedBox(height: 10),
+                              Divider(height: 1, color: scheme.outlineVariant),
+                              const SizedBox(height: 10),
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.person_outline,
+                                    size: 18,
+                                    color: scheme.primary,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Expanded(
+                                    child: Text(
+                                      '${record == null ? 'Registra' : 'Corrige'}: '
+                                      '${_operator?.name ?? 'No disponible'}',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              if (_supportOperator != null) ...[
+                                const SizedBox(height: 6),
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.group_outlined,
+                                      size: 18,
+                                      color: scheme.primary,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Expanded(
+                                      child: Text(
+                                        'Apoyo: ${_supportOperator!.name}',
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
                             ],
                           ),
                         ),
@@ -240,54 +297,6 @@ class _RegisterAttendanceScreenState extends State<RegisterAttendanceScreen> {
                             ],
                           ),
                       ],
-                      const SizedBox(height: 16),
-                      Text(
-                        record == null
-                            ? '¿Quién está registrando?'
-                            : '¿Quién hace la corrección?',
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      const SizedBox(height: 8),
-                      if (_operators.isEmpty)
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.secondaryContainer,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: theme.colorScheme.secondary,
-                            ),
-                          ),
-                          child: Text(
-                            'No hay hermanos activos en recepción. '
-                            'Administración debe agregarlos para poder registrar.',
-                            style: TextStyle(
-                              color: theme.colorScheme.onSecondaryContainer,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        )
-                      else
-                        DropdownButtonFormField<String>(
-                          initialValue: _selectedOperatorId,
-                          isExpanded: true,
-                          decoration: const InputDecoration(
-                            labelText: 'Hermano que registra',
-                            prefixIcon: Icon(Icons.person_outline),
-                          ),
-                          items: [
-                            for (final person in _operators)
-                              DropdownMenuItem(
-                                value: person.id,
-                                child: Text(person.name),
-                              ),
-                          ],
-                          onChanged: (value) {
-                            setState(() => _selectedOperatorId = value);
-                          },
-                          validator: (value) =>
-                              value == null ? 'Seleccione un hermano' : null,
-                        ),
                       const SizedBox(height: 16),
                       const Text(
                         'Conteo presencial',
@@ -513,7 +522,7 @@ class _RegisterAttendanceScreenState extends State<RegisterAttendanceScreen> {
                       ],
                       const SizedBox(height: 16),
                       FilledButton.icon(
-                        onPressed: (_saving || _operators.isEmpty) ? null : _save,
+                        onPressed: (_saving || _operator == null) ? null : _save,
                         icon: _saving
                             ? const SizedBox(
                                 width: 18,
@@ -531,6 +540,9 @@ class _RegisterAttendanceScreenState extends State<RegisterAttendanceScreen> {
                   ),
                 ),
               ),
+            ),
+          ],
+        ),
       ),
     );
   }

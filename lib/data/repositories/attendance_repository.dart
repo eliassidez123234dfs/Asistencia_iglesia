@@ -61,11 +61,15 @@ class AttendanceRepository {
         final recorder = record?.recordedBy == null
             ? null
             : await _operator(txn, record!.recordedBy!);
+        final supporter = record?.supportBy == null
+            ? null
+            : await _operator(txn, record!.supportBy!);
         result.add(DayOccurrence(
           occurrence: occurrence,
           service: service,
           record: record,
           recorder: recorder,
+          supporter: supporter,
         ));
       }
       return result;
@@ -78,10 +82,14 @@ class AttendanceRepository {
     required AttendanceCounts counts,
     required String operatorId,
     required String actor,
+    String? supportOperatorId,
     DateTime? now,
   }) async {
     if (counts.hasNegative) {
       throw ArgumentError('Los conteos no pueden ser negativos');
+    }
+    if (supportOperatorId != null && supportOperatorId == operatorId) {
+      throw ArgumentError('El hermano de apoyo debe ser diferente');
     }
     final total = counts.total;
     final timestamp = now ?? DateTime.now();
@@ -92,6 +100,13 @@ class AttendanceRepository {
       final operator = await _operator(txn, operatorId);
       if (!operator.active) {
         throw StateError('El hermano seleccionado está inactivo');
+      }
+      Operator? support;
+      if (supportOperatorId != null) {
+        support = await _operator(txn, supportOperatorId);
+        if (!support.active) {
+          throw StateError('El hermano de apoyo está inactivo');
+        }
       }
       final existing = await _recordForOccurrence(txn, occurrenceId);
       late AttendanceRecord record;
@@ -104,6 +119,7 @@ class AttendanceRepository {
           total: total,
           counts: counts,
           recordedBy: operatorId,
+          supportBy: support?.id,
           recordedAt: timestamp,
           clientUpdatedAt: timestamp,
           revision: 1,
@@ -111,23 +127,30 @@ class AttendanceRepository {
         );
         await txn.insert('attendance_records', record.toMap());
       } else {
-        if (existing.total == total && existing.counts == counts) {
+        if (existing.total == total &&
+            existing.counts == counts &&
+            existing.recordedBy == operatorId &&
+            existing.supportBy == support?.id) {
           return existing;
         }
-        final revision = AttendanceRevision(
-          id: newId(),
-          recordId: existing.id,
-          previousTotal: existing.total,
-          newTotal: total,
-          changedBy: operatorId,
-          changedAt: timestamp,
-        );
-        await txn.insert('attendance_revisions', revision.toMap());
-        revisions.add(revision.toMap());
+        if (existing.total != total || existing.counts != counts) {
+          final revision = AttendanceRevision(
+            id: newId(),
+            recordId: existing.id,
+            previousTotal: existing.total,
+            newTotal: total,
+            changedBy: operatorId,
+            changedAt: timestamp,
+          );
+          await txn.insert('attendance_revisions', revision.toMap());
+          revisions.add(revision.toMap());
+        }
         record = existing.copyWith(
           total: total,
           counts: counts,
           recordedBy: operatorId,
+          supportBy: support?.id,
+          clearSupport: support == null,
           clientUpdatedAt: timestamp,
           revision: existing.revision + 1,
           syncStatus: SyncStatus.pending,
@@ -152,6 +175,7 @@ class AttendanceRepository {
           'occurrence': occurrence.toMap(),
           'service': service.toMap(),
           'operator': operator.toMap(),
+          if (support != null) 'support_operator': support.toMap(),
           'revisions': revisions,
           'actor': actor,
         },
@@ -193,11 +217,15 @@ class AttendanceRepository {
       final recorder = record.recordedBy == null
           ? null
           : await _operator(db, record.recordedBy!);
+      final supporter = record.supportBy == null
+          ? null
+          : await _operator(db, record.supportBy!);
       result.add(AttendanceRow(
         occurrence: occurrence,
         service: service,
         record: record,
         recorder: recorder,
+        supporter: supporter,
       ));
     }
     return result;

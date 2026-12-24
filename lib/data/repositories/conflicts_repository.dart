@@ -165,6 +165,9 @@ class ConflictsRepository {
           if (record.containsKey('recorded_by')) {
             values['recorded_by'] = record['recorded_by'];
           }
+          if (record.containsKey('support_by')) {
+            values['support_by'] = record['support_by'];
+          }
           if (record['recorded_at'] != null) {
             values['recorded_at'] = record['recorded_at'];
           }

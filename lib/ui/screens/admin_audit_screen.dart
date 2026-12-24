@@ -117,7 +117,8 @@ class _AdminAuditScreenState extends State<AdminAuditScreen> {
                 Text(
                   '${formatShortDateEs(row.occurrence.scheduledDate)} '
                   '${row.occurrence.scheduledTime} · '
-                  'Registró: ${row.recorder?.name ?? 'No disponible'}',
+                  'Registró: ${row.recorder?.name ?? 'No disponible'}'
+                  '${row.supporter == null ? '' : ' · Apoyo: ${row.supporter!.name}'}',
                 ),
                 const SizedBox(height: 4),
                 SyncStatusChip(status: row.record.syncStatus, compact: true),

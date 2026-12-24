@@ -14,6 +14,7 @@ class AttendanceRecord {
     required this.syncStatus,
     this.counts,
     this.recordedBy,
+    this.supportBy,
     this.serverUpdatedAt,
     this.lastError,
   });
@@ -23,6 +24,7 @@ class AttendanceRecord {
   final int total;
   final AttendanceCounts? counts;
   final String? recordedBy;
+  final String? supportBy;
   final DateTime recordedAt;
   final DateTime clientUpdatedAt;
   final DateTime? serverUpdatedAt;
@@ -35,6 +37,8 @@ class AttendanceRecord {
     AttendanceCounts? counts,
     bool clearCounts = false,
     String? recordedBy,
+    String? supportBy,
+    bool clearSupport = false,
     DateTime? recordedAt,
     DateTime? clientUpdatedAt,
     DateTime? serverUpdatedAt,
@@ -48,6 +52,7 @@ class AttendanceRecord {
       total: total ?? this.total,
       counts: clearCounts ? null : counts ?? this.counts,
       recordedBy: recordedBy ?? this.recordedBy,
+      supportBy: clearSupport ? null : supportBy ?? this.supportBy,
       recordedAt: recordedAt ?? this.recordedAt,
       clientUpdatedAt: clientUpdatedAt ?? this.clientUpdatedAt,
       serverUpdatedAt: serverUpdatedAt ?? this.serverUpdatedAt,
@@ -69,6 +74,7 @@ class AttendanceRecord {
         'facebook': counts?.facebook,
         'youtube': counts?.youtube,
         'recorded_by': recordedBy,
+        'support_by': supportBy,
         'recorded_at': isoDateTime(recordedAt),
         'client_updated_at': isoDateTime(clientUpdatedAt),
         'server_updated_at':
@@ -85,6 +91,7 @@ class AttendanceRecord {
         total: map['total']! as int,
         counts: AttendanceCounts.fromColumns(map),
         recordedBy: map['recorded_by'] as String?,
+        supportBy: map['support_by'] as String?,
         recordedAt: parseIsoDateTime(map['recorded_at']! as String),
         clientUpdatedAt: parseIsoDateTime(map['client_updated_at']! as String),
         serverUpdatedAt: map['server_updated_at'] == null

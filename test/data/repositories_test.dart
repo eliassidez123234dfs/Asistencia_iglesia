@@ -91,6 +91,10 @@ void main() {
       name: 'Ana',
       actor: 'Administración',
     );
+    final support = await operators.create(
+      name: 'Luis',
+      actor: 'Administración',
+    );
     await services.create(
       name: 'Culto dominical',
       recurrence: Recurrence.weekly,
@@ -112,9 +116,11 @@ void main() {
         visitors: 10,
       ),
       operatorId: operator.id,
+      supportOperatorId: support.id,
       actor: 'Recepción',
     );
     expect(first.total, 120);
+    expect(first.supportBy, support.id);
     expect(
       first.counts,
       const AttendanceCounts(
@@ -139,6 +145,7 @@ void main() {
         facebook: 5,
       ),
       operatorId: operator.id,
+      supportOperatorId: support.id,
       actor: 'Recepción',
     );
     expect(corrected.id, first.id);
@@ -167,6 +174,7 @@ void main() {
         facebook: 5,
       ),
       operatorId: operator.id,
+      supportOperatorId: support.id,
       actor: 'Recepción',
     );
 
@@ -182,6 +190,7 @@ void main() {
     expect(rows.length, 1);
     expect(rows.single.record.total, 130);
     expect(rows.single.recorder!.name, 'Ana');
+    expect(rows.single.supporter!.name, 'Luis');
     expect(rows.single.service.name, 'Culto dominical');
 
     final counts = await attendance.countsBySyncStatus();

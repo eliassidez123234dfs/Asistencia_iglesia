@@ -8,9 +8,10 @@ import '../../domain/sync_status.dart';
 import '../../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/bottom_padding.dart';
+import '../widgets/flow_steps.dart';
 import '../widgets/sync_status_chip.dart';
 import 'admin_gate_screen.dart';
-import 'register_attendance_screen.dart';
+import 'person_selection_screen.dart';
 
 /// Pantalla inicial de recepción: cultos del día sin iniciar sesión (RF-05).
 class ReceptionScreen extends StatefulWidget {
@@ -86,7 +87,7 @@ class _ReceptionScreenState extends State<ReceptionScreen>
   Future<void> _openOccurrence(DayOccurrence item) async {
     final changed = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
-        builder: (_) => RegisterAttendanceScreen(item: item),
+        builder: (_) => PersonSelectionScreen(item: item),
       ),
     );
     if (changed == true && mounted) _reload();
@@ -110,6 +111,7 @@ class _ReceptionScreenState extends State<ReceptionScreen>
       body: SafeArea(top: true, left: true, right: true, bottom: false,
         child: Column(
           children: [
+            const FlowSteps(currentStep: 1),
             _DateNavigator(
               date: _selectedDate,
               isToday: isToday,
@@ -375,7 +377,7 @@ class _OccurrenceCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
-                    'Sin registrar · toque para ingresar el total',
+                    'Sin registrar · toque para elegir quién cuenta',
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
                       color: scheme.onSecondaryContainer,
@@ -396,7 +398,9 @@ class _OccurrenceCard extends StatelessWidget {
                     if (item.recorder != null)
                       Expanded(
                         child: Text(
-                          'Registró: ${item.recorder!.name}',
+                          item.supporter == null
+                              ? 'Registró: ${item.recorder!.name}'
+                              : 'Registró: ${item.recorder!.name} · Apoyo: ${item.supporter!.name}',
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: scheme.onSurfaceVariant,

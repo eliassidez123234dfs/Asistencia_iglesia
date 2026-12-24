@@ -152,6 +152,8 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                 Text(
                   'Registró: ${row.recorder?.name ?? 'No disponible'}',
                 ),
+                if (row.supporter != null)
+                  Text('Apoyo: ${row.supporter!.name}'),
                 Text(
                   'Responsable del culto: ${row.service.leader ?? 'Sin asignar'}',
                 ),
@@ -419,7 +421,8 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                               children: [
                                 Text(
                                   '${formatShortDateEs(row.occurrence.scheduledDate)} ${row.occurrence.scheduledTime}'
-                                  ' · Registró: ${row.recorder?.name ?? 'No disponible'}',
+                                  ' · Registró: ${row.recorder?.name ?? 'No disponible'}'
+                                  '${row.supporter == null ? '' : ' · Apoyo: ${row.supporter!.name}'}',
                                 ),
                                 const SizedBox(height: 6),
                                 SyncStatusChip(

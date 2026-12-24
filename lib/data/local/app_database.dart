@@ -11,7 +11,7 @@ class AppDatabase {
   final String? _databasePath;
   Database? _db;
 
-  static const int schemaVersion = 2;
+  static const int schemaVersion = 3;
 
   Future<Database> get database async {
     final existing = _db;
@@ -97,6 +97,7 @@ class AppDatabase {
         facebook INTEGER CHECK (facebook IS NULL OR facebook >= 0),
         youtube INTEGER CHECK (youtube IS NULL OR youtube >= 0),
         recorded_by TEXT,
+        support_by TEXT,
         recorded_at TEXT NOT NULL,
         client_updated_at TEXT NOT NULL,
         server_updated_at TEXT,
@@ -191,6 +192,11 @@ class AppDatabase {
           'CHECK ($column IS NULL OR $column >= 0)',
         );
       }
+    }
+    if (oldVersion < 3) {
+      await db.execute(
+        'ALTER TABLE attendance_records ADD COLUMN support_by TEXT',
+      );
     }
   }
 }

@@ -11,12 +11,14 @@ class DayOccurrence {
     required this.service,
     this.record,
     this.recorder,
+    this.supporter,
   });
 
   final Occurrence occurrence;
   final ChurchService service;
   final AttendanceRecord? record;
   final Operator? recorder;
+  final Operator? supporter;
 
   bool get hasRecord => record != null;
 }
@@ -28,12 +30,14 @@ class AttendanceRow {
     required this.service,
     required this.record,
     this.recorder,
+    this.supporter,
   });
 
   final Occurrence occurrence;
   final ChurchService service;
   final AttendanceRecord record;
   final Operator? recorder;
+  final Operator? supporter;
 }
 
 /// Corrección con datos legibles para el historial.
