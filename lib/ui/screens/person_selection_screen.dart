@@ -8,6 +8,7 @@ import '../../domain/attendance_views.dart';
 import '../../state/app_state.dart';
 import '../widgets/bottom_padding.dart';
 import '../widgets/flow_steps.dart';
+import '../widgets/operator_dropdown.dart';
 import 'admin_gate_screen.dart';
 import 'admin_home_screen.dart';
 import 'register_attendance_screen.dart';
@@ -112,6 +113,8 @@ class _PersonSelectionScreenState extends State<PersonSelectionScreen> {
     final supportOptions = _operators
         .where((operator) => operator.id != _selectedOperatorId)
         .toList();
+    final usePrimarySelect = _operators.length >= operatorSelectThreshold;
+    final useSupportSelect = supportOptions.length >= operatorSelectThreshold;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Seleccionar persona')),
@@ -231,16 +234,27 @@ class _PersonSelectionScreenState extends State<PersonSelectionScreen> {
                               ),
                             )
                           else ...[
-                            for (final operator in _operators)
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 8),
-                                child: _PersonOptionCard(
-                                  operator: operator,
-                                  selected:
-                                      _selectedOperatorId == operator.id,
-                                  onTap: () => _selectPrimary(operator.id),
+                            if (usePrimarySelect)
+                              OperatorDropdown(
+                                operators: _operators,
+                                value: _selectedOperatorId,
+                                label: 'Persona que registra',
+                                keyPrefix: 'primary_',
+                                onChanged: (id) {
+                                  if (id != null) _selectPrimary(id);
+                                },
+                              )
+                            else
+                              for (final operator in _operators)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 8),
+                                  child: _PersonOptionCard(
+                                    operator: operator,
+                                    selected:
+                                        _selectedOperatorId == operator.id,
+                                    onTap: () => _selectPrimary(operator.id),
+                                  ),
                                 ),
-                              ),
                             const SizedBox(height: 16),
                             Text(
                               'Hermano de apoyo (opcional)',
@@ -272,6 +286,18 @@ class _PersonSelectionScreenState extends State<PersonSelectionScreen> {
                                   fontSize: 13,
                                   color: scheme.onSurfaceVariant,
                                 ),
+                              )
+                            else if (useSupportSelect)
+                              OperatorDropdown(
+                                operators: supportOptions,
+                                value: _supportOperatorId,
+                                label: 'Hermano de apoyo',
+                                icon: Icons.group_outlined,
+                                noneLabel: 'Sin apoyo',
+                                keyPrefix: 'support_',
+                                onChanged: (id) {
+                                  setState(() => _supportOperatorId = id);
+                                },
                               )
                             else
                               Wrap(

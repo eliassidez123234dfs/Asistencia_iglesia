@@ -6,6 +6,7 @@ import '../../data/models/operator.dart';
 import '../../state/app_state.dart';
 import '../widgets/blur_backdrop.dart';
 import '../widgets/bottom_padding.dart';
+import '../widgets/operator_dropdown.dart';
 import 'admin_unlock_screen.dart';
 import 'first_admin_screen.dart';
 import 'reception_screen.dart';
@@ -21,6 +22,7 @@ class StartSessionScreen extends StatefulWidget {
 class _StartSessionScreenState extends State<StartSessionScreen> {
   List<Operator> _operators = const [];
   bool _loading = true;
+  String? _selectedId;
 
   @override
   void initState() {
@@ -35,6 +37,13 @@ class _StartSessionScreenState extends State<StartSessionScreen> {
       _operators = list;
       _loading = false;
     });
+  }
+
+  Operator? get _selectedOperator {
+    for (final person in _operators) {
+      if (person.id == _selectedId) return person;
+    }
+    return null;
   }
 
   void _select(Operator person) {
@@ -63,6 +72,8 @@ class _StartSessionScreenState extends State<StartSessionScreen> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final foreground = scheme.onPrimary;
+    final useSelect = _operators.length >= operatorSelectThreshold;
+    final selected = _selectedOperator;
     return Scaffold(
       body: BlurBackdrop(
         child: SafeArea(
@@ -140,6 +151,47 @@ class _StartSessionScreenState extends State<StartSessionScreen> {
                                 onPressed: _openFirstAdmin,
                                 icon: const Icon(Icons.person_add_alt_1),
                                 label: const Text('Crear administrador'),
+                              ),
+                            ],
+                          ),
+                        )
+                      else if (useSelect)
+                        GlassCard(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              OperatorDropdown(
+                                operators: _operators,
+                                value: _selectedId,
+                                label: 'Elige tu nombre',
+                                keyPrefix: 'session_',
+                                onChanged: (id) {
+                                  if (id != null) {
+                                    setState(() => _selectedId = id);
+                                  }
+                                },
+                              ),
+                              if (selected?.isAdmin ?? false) ...[
+                                const SizedBox(height: 10),
+                                Text(
+                                  'Al continuar se pedirá tu PIN de administrador.',
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                              const SizedBox(height: 14),
+                              FilledButton.icon(
+                                onPressed: selected == null
+                                    ? null
+                                    : () => _select(selected),
+                                icon: Icon(
+                                  (selected?.isAdmin ?? false)
+                                      ? Icons.lock_open_outlined
+                                      : Icons.arrow_forward,
+                                ),
+                                label: const Text('Continuar'),
                               ),
                             ],
                           ),

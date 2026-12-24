@@ -3,6 +3,7 @@ import 'package:app_iglesia/core/security.dart';
 import 'package:app_iglesia/data/local/app_database.dart';
 import 'package:app_iglesia/state/app_state.dart';
 import 'package:app_iglesia/ui/screens/reception_screen.dart';
+import 'package:app_iglesia/ui/widgets/counter_stepper.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -113,5 +114,38 @@ void main() {
     await tester.pump();
     expect(state.sessionOperator?.name, 'Ana');
     expect(state.canManage, isFalse);
+  });
+
+  testWidgets('contador permite escribir la cantidad y usar + y -', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    var value = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => CounterStepper(
+              label: 'Hermanos',
+              value: value,
+              onChanged: (next) => setState(() => value = next),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    await tester.enterText(find.byType(TextField), '30');
+    await tester.pump();
+    expect(value, 30);
+    await tester.tap(find.byTooltip('Sumar Hermanos'));
+    await tester.pump();
+    expect(value, 31);
+    await tester.tap(find.byTooltip('Restar Hermanos'));
+    await tester.pump();
+    expect(value, 30);
+    expect(tester.takeException(), isNull);
   });
 }

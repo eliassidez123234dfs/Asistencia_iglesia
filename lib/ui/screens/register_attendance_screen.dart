@@ -318,86 +318,41 @@ class _RegisterAttendanceScreenState extends State<RegisterAttendanceScreen> {
                               CounterStepper(
                                 label: 'Niños',
                                 value: _counts.children,
-                                onIncrement: () => _setCounts(
-                                  _counts.copyWith(
-                                    children: _counts.children + 1,
-                                  ),
+                                onChanged: (value) => _setCounts(
+                                  _counts.copyWith(children: value),
                                 ),
-                                onDecrement: _counts.children == 0
-                                    ? null
-                                    : () => _setCounts(
-                                          _counts.copyWith(
-                                            children: _counts.children - 1,
-                                          ),
-                                        ),
                               ),
                               const Divider(height: 1),
                               CounterStepper(
                                 label: 'Adolescentes',
                                 value: _counts.teens,
-                                onIncrement: () => _setCounts(
-                                  _counts.copyWith(
-                                    teens: _counts.teens + 1,
-                                  ),
+                                onChanged: (value) => _setCounts(
+                                  _counts.copyWith(teens: value),
                                 ),
-                                onDecrement: _counts.teens == 0
-                                    ? null
-                                    : () => _setCounts(
-                                          _counts.copyWith(
-                                            teens: _counts.teens - 1,
-                                          ),
-                                        ),
                               ),
                               const Divider(height: 1),
                               CounterStepper(
                                 label: 'Hermanos',
                                 value: _counts.brothers,
-                                onIncrement: () => _setCounts(
-                                  _counts.copyWith(
-                                    brothers: _counts.brothers + 1,
-                                  ),
+                                onChanged: (value) => _setCounts(
+                                  _counts.copyWith(brothers: value),
                                 ),
-                                onDecrement: _counts.brothers == 0
-                                    ? null
-                                    : () => _setCounts(
-                                          _counts.copyWith(
-                                            brothers: _counts.brothers - 1,
-                                          ),
-                                        ),
                               ),
                               const Divider(height: 1),
                               CounterStepper(
                                 label: 'Hermanas',
                                 value: _counts.sisters,
-                                onIncrement: () => _setCounts(
-                                  _counts.copyWith(
-                                    sisters: _counts.sisters + 1,
-                                  ),
+                                onChanged: (value) => _setCounts(
+                                  _counts.copyWith(sisters: value),
                                 ),
-                                onDecrement: _counts.sisters == 0
-                                    ? null
-                                    : () => _setCounts(
-                                          _counts.copyWith(
-                                            sisters: _counts.sisters - 1,
-                                          ),
-                                        ),
                               ),
                               const Divider(height: 1),
                               CounterStepper(
                                 label: 'Visitas',
                                 value: _counts.visitors,
-                                onIncrement: () => _setCounts(
-                                  _counts.copyWith(
-                                    visitors: _counts.visitors + 1,
-                                  ),
+                                onChanged: (value) => _setCounts(
+                                  _counts.copyWith(visitors: value),
                                 ),
-                                onDecrement: _counts.visitors == 0
-                                    ? null
-                                    : () => _setCounts(
-                                          _counts.copyWith(
-                                            visitors: _counts.visitors - 1,
-                                          ),
-                                        ),
                               ),
                             ],
                           ),
@@ -432,35 +387,17 @@ class _RegisterAttendanceScreenState extends State<RegisterAttendanceScreen> {
                               CounterStepper(
                                 label: 'Facebook',
                                 value: _counts.facebook,
-                                onIncrement: () => _setCounts(
-                                  _counts.copyWith(
-                                    facebook: _counts.facebook + 1,
-                                  ),
+                                onChanged: (value) => _setCounts(
+                                  _counts.copyWith(facebook: value),
                                 ),
-                                onDecrement: _counts.facebook == 0
-                                    ? null
-                                    : () => _setCounts(
-                                          _counts.copyWith(
-                                            facebook: _counts.facebook - 1,
-                                          ),
-                                        ),
                               ),
                               const Divider(height: 1),
                               CounterStepper(
                                 label: 'YouTube',
                                 value: _counts.youtube,
-                                onIncrement: () => _setCounts(
-                                  _counts.copyWith(
-                                    youtube: _counts.youtube + 1,
-                                  ),
+                                onChanged: (value) => _setCounts(
+                                  _counts.copyWith(youtube: value),
                                 ),
-                                onDecrement: _counts.youtube == 0
-                                    ? null
-                                    : () => _setCounts(
-                                          _counts.copyWith(
-                                            youtube: _counts.youtube - 1,
-                                          ),
-                                        ),
                               ),
                             ],
                           ),
