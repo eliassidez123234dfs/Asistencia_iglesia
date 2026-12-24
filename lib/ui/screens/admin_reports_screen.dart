@@ -10,6 +10,7 @@ import '../../domain/sync_status.dart';
 import '../../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/bottom_padding.dart';
+import '../widgets/date_picker_sheet.dart';
 import '../widgets/sync_status_chip.dart';
 
 /// RF-07: conteos por fecha, periodo y culto con estados reales de sync.
@@ -90,12 +91,12 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
   }
 
   Future<void> _pickDate({required bool isFrom}) async {
-    final picked = await showDatePicker(
-      context: context,
+    final picked = await showIntuitiveDatePicker(
+      context,
       initialDate: isFrom ? _from : _to,
+      title: isFrom ? 'Fecha desde' : 'Fecha hasta',
       firstDate: DateTime(2020),
       lastDate: DateTime(2100),
-      locale: const Locale('es'),
     );
     if (picked == null) return;
     setState(() {

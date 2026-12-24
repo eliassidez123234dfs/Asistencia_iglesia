@@ -9,6 +9,7 @@ import '../../domain/sync_status.dart';
 import '../../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/bottom_padding.dart';
+import '../widgets/date_picker_sheet.dart';
 import '../widgets/flow_steps.dart';
 import '../widgets/sync_status_chip.dart';
 import 'admin_home_screen.dart';
@@ -60,12 +61,12 @@ class _ReceptionScreenState extends State<ReceptionScreen>
   }
 
   Future<void> _pickDate() async {
-    final picked = await showDatePicker(
-      context: context,
+    final picked = await showIntuitiveDatePicker(
+      context,
       initialDate: _selectedDate,
+      title: 'Seleccionar fecha de cultos',
       firstDate: DateTime(2020),
       lastDate: DateTime(2100),
-      locale: const Locale('es'),
     );
     if (picked == null) return;
     setState(() => _selectedDate = dateOnly(picked));
@@ -671,64 +672,107 @@ class _DateNavigator extends StatelessWidget {
         ),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-      child: Row(
-        children: [
-          IconButton(
-            tooltip: 'Día anterior',
-            onPressed: onPrevious,
-            icon: const Icon(Icons.chevron_left),
-          ),
-          Expanded(
-            child: InkWell(
-              onTap: onPick,
-              borderRadius: BorderRadius.circular(12),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        child: Row(
+          children: [
+            IconButton.filledTonal(
+              tooltip: 'Día anterior',
+              onPressed: onPrevious,
+              icon: const Icon(Icons.chevron_left),
+              style: IconButton.styleFrom(
+                minimumSize: const Size(42, 42),
+                padding: EdgeInsets.zero,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Material(
+                color: scheme.surfaceContainerLowest,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  side: BorderSide(
+                    color: scheme.primary.withValues(alpha: 0.35),
+                  ),
+                ),
+                child: InkWell(
+                  onTap: onPick,
+                  borderRadius: BorderRadius.circular(14),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 7,
+                    ),
+                    child: Row(
                       children: [
-                        Flexible(
-                          child: Text(
-                            formatLongDateEs(date),
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 4),
                         Icon(
                           Icons.calendar_month_outlined,
-                          size: 18,
+                          size: 20,
                           color: scheme.primary,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                formatLongDateEs(date),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 14.5,
+                                  height: 1.15,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                isToday
+                                    ? 'Hoy · toca para cambiar la fecha'
+                                    : 'Toca para cambiar la fecha',
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: scheme.primary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(
+                          Icons.expand_more,
+                          size: 20,
+                          color: scheme.onSurfaceVariant,
                         ),
                       ],
                     ),
-                    if (isToday)
-                      Text(
-                        'Hoy',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: scheme.primary,
-                        ),
-                      ),
-                  ],
+                  ),
                 ),
               ),
             ),
-          ),
-          if (onToday != null)
-            TextButton(onPressed: onToday, child: const Text('Hoy')),
-          IconButton(
-            tooltip: 'Día siguiente',
-            onPressed: onNext,
-            icon: const Icon(Icons.chevron_right),
-          ),
-        ],
+            if (onToday != null) ...[
+              const SizedBox(width: 6),
+              TextButton(
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(0, 42),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                ),
+                onPressed: onToday,
+                child: const Text('Hoy'),
+              ),
+            ],
+            const SizedBox(width: 4),
+            IconButton.filledTonal(
+              tooltip: 'Día siguiente',
+              onPressed: onNext,
+              icon: const Icon(Icons.chevron_right),
+              style: IconButton.styleFrom(
+                minimumSize: const Size(42, 42),
+                padding: EdgeInsets.zero,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

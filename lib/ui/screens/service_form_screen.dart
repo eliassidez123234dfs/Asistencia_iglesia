@@ -5,6 +5,7 @@ import '../../core/dates.dart';
 import '../../data/models/church_service.dart';
 import '../../state/app_state.dart';
 import '../widgets/bottom_padding.dart';
+import '../widgets/date_picker_sheet.dart';
 
 /// RF-04: crear, editar o desactivar un culto.
 class ServiceFormScreen extends StatefulWidget {
@@ -64,12 +65,12 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
   Future<void> _pickDate({required bool isStart}) async {
     final initial = isStart ? _startDate : (_endDate ?? _startDate);
     FocusManager.instance.primaryFocus?.unfocus();
-    final picked = await showDatePicker(
-      context: context,
+    final picked = await showIntuitiveDatePicker(
+      context,
       initialDate: initial,
+      title: isStart ? 'Fecha de inicio del culto' : 'Fecha final del culto',
       firstDate: DateTime(2020),
       lastDate: DateTime(2100),
-      locale: const Locale('es'),
     );
     if (picked == null) return;
     setState(() {
