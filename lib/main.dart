@@ -22,19 +22,25 @@ Future<void> main() async {
           ),
         ),
       );
-  await initializeDateFormatting('es');
   final state = AppState(
     database: AppDatabase(),
     secureStore: FlutterSecureStore(),
   );
-  await state.init();
-  state.startConnectivityMonitoring();
-  // Reintento de pendientes al abrir la app (RF-09).
-  unawaited(state.syncIfConfigured());
+  // Se muestra primero el indicador de carga y la inicialización sigue en
+  // segundo plano; al terminar, AppState avisa y aparece la pantalla inicial.
   runApp(
     ChangeNotifierProvider<AppState>.value(
       value: state,
       child: const IglesiaApp(),
     ),
   );
+  unawaited(_bootstrap(state));
+}
+
+Future<void> _bootstrap(AppState state) async {
+  await initializeDateFormatting('es');
+  await state.init();
+  state.startConnectivityMonitoring();
+  // Reintento de pendientes al abrir la app (RF-09).
+  unawaited(state.syncIfConfigured());
 }
