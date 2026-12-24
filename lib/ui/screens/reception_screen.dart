@@ -2,10 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/dates.dart';
+import '../../core/numbers.dart';
 import '../../domain/attendance_views.dart';
 import '../../domain/sync_status.dart';
 import '../../state/app_state.dart';
 import '../theme.dart';
+import '../widgets/bottom_padding.dart';
 import '../widgets/sync_status_chip.dart';
 import 'admin_gate_screen.dart';
 import 'register_attendance_screen.dart';
@@ -105,7 +107,7 @@ class _ReceptionScreenState extends State<ReceptionScreen>
           ),
         ],
       ),
-      body: SafeArea(
+      body: SafeArea(top: true, left: true, right: true, bottom: false,
         child: Column(
           children: [
             _DateNavigator(
@@ -140,7 +142,7 @@ class _ReceptionScreenState extends State<ReceptionScreen>
                         child: Text(
                           pending == 1
                               ? '1 cambio pendiente de sincronizar'
-                              : '$pending cambios pendientes de sincronizar',
+                              : '${pending.humanizedCount()} cambios pendientes de sincronizar',
                           style: TextStyle(
                             color: syncColor(SyncStatus.pending),
                             fontWeight: FontWeight.w600,
@@ -174,7 +176,10 @@ class _ReceptionScreenState extends State<ReceptionScreen>
                   return RefreshIndicator(
                     onRefresh: () async => _reload(),
                     child: ListView.builder(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      padding: EdgeInsets.only(
+                        top: 8,
+                        bottom: BottomPadding.of(context, minimum: 8),
+                      ),
                       itemCount: items.length,
                       itemBuilder: (context, index) {
                         final item = items[index];
@@ -356,7 +361,7 @@ class _OccurrenceCard extends StatelessWidget {
                 Row(
                   children: [
                     Text(
-                      'Total: ${record.total}',
+                      'Total: ${record.total.humanizedCount()}',
                       style: const TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w700,

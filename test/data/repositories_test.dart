@@ -1,5 +1,6 @@
 import 'package:app_iglesia/core/dates.dart';
 import 'package:app_iglesia/data/local/app_database.dart';
+import 'package:app_iglesia/data/models/attendance_counts.dart';
 import 'package:app_iglesia/data/models/church_service.dart';
 import 'package:app_iglesia/data/repositories/attendance_repository.dart';
 import 'package:app_iglesia/data/repositories/audit_repository.dart';
@@ -103,27 +104,68 @@ void main() {
 
     final first = await attendance.saveCount(
       occurrenceId: occurrenceId,
-      total: 120,
+      counts: const AttendanceCounts(
+        children: 20,
+        teens: 15,
+        brothers: 40,
+        sisters: 35,
+        visitors: 10,
+      ),
       operatorId: operator.id,
       actor: 'Recepción',
     );
     expect(first.total, 120);
+    expect(
+      first.counts,
+      const AttendanceCounts(
+        children: 20,
+        teens: 15,
+        brothers: 40,
+        sisters: 35,
+        visitors: 10,
+      ),
+    );
     expect(first.revision, 1);
     expect(first.syncStatus, SyncStatus.pending);
 
     final corrected = await attendance.saveCount(
       occurrenceId: occurrenceId,
-      total: 130,
+      counts: const AttendanceCounts(
+        children: 20,
+        teens: 15,
+        brothers: 40,
+        sisters: 35,
+        visitors: 15,
+        facebook: 5,
+      ),
       operatorId: operator.id,
       actor: 'Recepción',
     );
     expect(corrected.id, first.id);
     expect(corrected.revision, 2);
+    expect(
+      corrected.counts,
+      const AttendanceCounts(
+        children: 20,
+        teens: 15,
+        brothers: 40,
+        sisters: 35,
+        visitors: 15,
+        facebook: 5,
+      ),
+    );
 
     // Guardar el mismo total no crea revisión nueva.
     await attendance.saveCount(
       occurrenceId: occurrenceId,
-      total: 130,
+      counts: const AttendanceCounts(
+        children: 20,
+        teens: 15,
+        brothers: 40,
+        sisters: 35,
+        visitors: 15,
+        facebook: 5,
+      ),
       operatorId: operator.id,
       actor: 'Recepción',
     );
@@ -175,7 +217,7 @@ void main() {
     expect(
       () => attendance.saveCount(
         occurrenceId: day.single.occurrence.id,
-        total: -1,
+        counts: const AttendanceCounts(children: -1),
         operatorId: operator.id,
         actor: 'Recepción',
       ),
@@ -199,7 +241,7 @@ void main() {
     final day = await attendance.dayView(DateTime(2026, 12, 25));
     await attendance.saveCount(
       occurrenceId: day.single.occurrence.id,
-      total: 80,
+      counts: const AttendanceCounts(brothers: 80),
       operatorId: operator.id,
       actor: 'Recepción',
     );

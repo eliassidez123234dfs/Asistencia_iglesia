@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/dates.dart';
 import '../../data/models/church_service.dart';
 import '../../state/app_state.dart';
+import '../widgets/bottom_padding.dart';
 import 'service_form_screen.dart';
 
 /// RF-04: listado de cultos configurados.
@@ -76,7 +77,10 @@ class _AdminServicesScreenState extends State<AdminServicesScreen> {
                   ),
                 )
               : ListView.builder(
-                  padding: const EdgeInsets.only(bottom: 88, top: 8),
+                  padding: EdgeInsets.only(
+                    bottom: BottomPadding.of(context, minimum: 88),
+                    top: 8,
+                  ),
                   itemCount: _services.length,
                   itemBuilder: (context, index) {
                     final service = _services[index];

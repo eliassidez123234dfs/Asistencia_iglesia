@@ -5,6 +5,7 @@ import '../../core/ids.dart';
 import '../../domain/attendance_views.dart';
 import '../../domain/sync_status.dart';
 import '../local/app_database.dart';
+import '../models/attendance_counts.dart';
 import '../models/attendance_record.dart';
 import '../models/attendance_revision.dart';
 import '../models/church_service.dart';
@@ -71,15 +72,18 @@ class AttendanceRepository {
     });
   }
 
-  /// Registra o corrige el total. Devuelve el registro resultante.
+  /// Registra o corrige el desglose. Devuelve el registro resultante.
   Future<AttendanceRecord> saveCount({
     required String occurrenceId,
-    required int total,
+    required AttendanceCounts counts,
     required String operatorId,
     required String actor,
     DateTime? now,
   }) async {
-    if (total < 0) throw ArgumentError('El total no puede ser negativo');
+    if (counts.hasNegative) {
+      throw ArgumentError('Los conteos no pueden ser negativos');
+    }
+    final total = counts.total;
     final timestamp = now ?? DateTime.now();
     final db = await _database.database;
     return db.transaction((txn) async {
@@ -98,6 +102,7 @@ class AttendanceRepository {
           id: newId(),
           occurrenceId: occurrenceId,
           total: total,
+          counts: counts,
           recordedBy: operatorId,
           recordedAt: timestamp,
           clientUpdatedAt: timestamp,
@@ -106,7 +111,7 @@ class AttendanceRepository {
         );
         await txn.insert('attendance_records', record.toMap());
       } else {
-        if (existing.total == total) {
+        if (existing.total == total && existing.counts == counts) {
           return existing;
         }
         final revision = AttendanceRevision(
@@ -121,6 +126,7 @@ class AttendanceRepository {
         revisions.add(revision.toMap());
         record = existing.copyWith(
           total: total,
+          counts: counts,
           recordedBy: operatorId,
           clientUpdatedAt: timestamp,
           revision: existing.revision + 1,

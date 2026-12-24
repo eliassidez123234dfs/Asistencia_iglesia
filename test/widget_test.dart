@@ -3,11 +3,15 @@ import 'package:app_iglesia/core/security.dart';
 import 'package:app_iglesia/data/local/app_database.dart';
 import 'package:app_iglesia/state/app_state.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
-  setUpAll(sqfliteFfiInit);
+  setUpAll(() async {
+    await initializeDateFormatting('es');
+    sqfliteFfiInit();
+  });
 
   Future<AppState> buildState() async {
     final state = AppState(

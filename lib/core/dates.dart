@@ -1,6 +1,8 @@
 /// Utilidades de fecha/hora locales (sin zona horaria remota).
 library;
 
+import 'package:intl/intl.dart';
+
 DateTime dateOnly(DateTime value) =>
     DateTime(value.year, value.month, value.day);
 
@@ -59,23 +61,20 @@ const List<String> monthNamesEs = [
 /// Ejemplo: "Domingo, 21 de diciembre de 2026".
 String formatLongDateEs(DateTime value) {
   final d = dateOnly(value);
-  final dayName = weekdayNamesEs[d.weekday - 1];
-  return '$dayName, ${d.day} de ${monthNamesEs[d.month - 1]} de ${d.year}';
+  final String formatted =
+      DateFormat("EEEE, d 'de' MMMM 'de' yyyy", 'es').format(d);
+  if (formatted.isEmpty) return formatted;
+  return '${formatted[0].toUpperCase()}${formatted.substring(1)}';
 }
 
 /// Ejemplo: "21/12/2026".
 String formatShortDateEs(DateTime value) {
-  final d = dateOnly(value);
-  final dd = d.day.toString().padLeft(2, '0');
-  final mm = d.month.toString().padLeft(2, '0');
-  return '$dd/$mm/${d.year}';
+  return DateFormat('dd/MM/yyyy', 'es').format(dateOnly(value));
 }
 
 /// Ejemplo: "21/12/2026 09:05".
 String formatDateTimeEs(DateTime value) {
-  final hh = value.hour.toString().padLeft(2, '0');
-  final min = value.minute.toString().padLeft(2, '0');
-  return '${formatShortDateEs(value)} $hh:$min';
+  return DateFormat('dd/MM/yyyy HH:mm', 'es').format(value);
 }
 
 /// Valida hora en formato HH:mm (24 h).

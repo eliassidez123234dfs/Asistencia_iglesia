@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import 'app.dart';
 import 'core/secure_store_flutter.dart';
@@ -10,6 +11,18 @@ import 'state/app_state.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  ErrorWidget.builder = (details) => Directionality(
+        textDirection: TextDirection.ltr,
+        child: Container(
+          alignment: Alignment.center,
+          padding: const EdgeInsets.all(24),
+          child: const Text(
+            'Algo salió mal',
+            textAlign: TextAlign.center,
+          ),
+        ),
+      );
+  await initializeDateFormatting('es');
   final state = AppState(
     database: AppDatabase(),
     secureStore: FlutterSecureStore(),

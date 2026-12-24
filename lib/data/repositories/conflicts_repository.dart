@@ -5,6 +5,7 @@ import 'package:sqflite/sqflite.dart';
 import '../../core/dates.dart';
 import '../../domain/sync_status.dart';
 import '../local/app_database.dart';
+import '../models/attendance_counts.dart';
 import '../models/sync_conflict.dart';
 import 'outbox_writer.dart';
 
@@ -147,6 +148,20 @@ class ConflictsRepository {
             'last_error': null,
           };
           if (record['total'] != null) values['total'] = record['total'];
+          final remoteCounts = AttendanceCounts.fromColumns(record);
+          if (remoteCounts == null) {
+            for (final column in AttendanceCounts.columns) {
+              values[column] = null;
+            }
+          } else {
+            values['children'] = remoteCounts.children;
+            values['teens'] = remoteCounts.teens;
+            values['brothers'] = remoteCounts.brothers;
+            values['sisters'] = remoteCounts.sisters;
+            values['visitors'] = remoteCounts.visitors;
+            values['facebook'] = remoteCounts.facebook;
+            values['youtube'] = remoteCounts.youtube;
+          }
           if (record.containsKey('recorded_by')) {
             values['recorded_by'] = record['recorded_by'];
           }

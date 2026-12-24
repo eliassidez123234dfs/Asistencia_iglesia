@@ -1,4 +1,5 @@
 import 'package:app_iglesia/data/local/app_database.dart';
+import 'package:app_iglesia/data/models/attendance_counts.dart';
 import 'package:app_iglesia/data/models/church_service.dart';
 import 'package:app_iglesia/data/models/outbox_operation.dart';
 import 'package:app_iglesia/data/repositories/attendance_repository.dart';
@@ -69,7 +70,9 @@ void main() {
     );
   }
 
-  Future<String> saveAttendance({int total = 100}) async {
+  Future<String> saveAttendance({
+    AttendanceCounts counts = const AttendanceCounts(brothers: 100),
+  }) async {
     final operator =
         await operators.create(name: 'Ana', actor: 'Administración');
     await services.create(
@@ -83,7 +86,7 @@ void main() {
     final day = await attendance.dayView(DateTime(2026, 12, 27));
     final record = await attendance.saveCount(
       occurrenceId: day.single.occurrence.id,
-      total: total,
+      counts: counts,
       operatorId: operator.id,
       actor: 'Recepción',
     );
@@ -163,7 +166,7 @@ void main() {
   });
 
   test('conflicto conserva ambas versiones y permite resolver', () async {
-    final id = await saveAttendance(total: 100);
+    final id = await saveAttendance();
     final gateway = FakeGateway((op) async {
       if (op.entity == 'attendance_records') {
         return const PushResult.conflict(
@@ -199,7 +202,7 @@ void main() {
   });
 
   test('resolver conservando el dispositivo reenvía con revisión mayor', () async {
-    await saveAttendance(total: 100);
+    await saveAttendance();
     var conflictOnce = true;
     final gateway = FakeGateway((op) async {
       if (op.entity == 'attendance_records' && conflictOnce) {
@@ -230,7 +233,7 @@ void main() {
   });
 
   test('resolver conservando el servidor adopta la versión remota', () async {
-    await saveAttendance(total: 100);
+    await saveAttendance();
     final gateway = FakeGateway((op) async {
       if (op.entity == 'attendance_records') {
         return const PushResult.conflict(
@@ -260,7 +263,7 @@ void main() {
   });
 
   test('una edición local durante el envío no se marca como sincronizada', () async {
-    final recordId = await saveAttendance(total: 100);
+    final recordId = await saveAttendance();
     final operator = (await operators.listActive()).single;
     final gateway = FakeGateway((op) async {
       if (op.entity == 'attendance_records') {
@@ -271,7 +274,7 @@ void main() {
         );
         await attendance.saveCount(
           occurrenceId: rows.single.occurrence.id,
-          total: 105,
+          counts: const AttendanceCounts(brothers: 105),
           operatorId: operator.id,
           actor: 'Recepción',
         );

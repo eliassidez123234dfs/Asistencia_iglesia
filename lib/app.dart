@@ -15,6 +15,18 @@ class IglesiaApp extends StatelessWidget {
       locale: const Locale('es'),
       supportedLocales: const [Locale('es')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      builder: (context, child) {
+        final MediaQueryData mediaQueryData = MediaQuery.of(context);
+
+        return MediaQuery(
+          data: mediaQueryData.copyWith(
+            textScaler: mediaQueryData.textScaler.clamp(
+              maxScaleFactor: 1.1,
+            ),
+          ),
+          child: child!,
+        );
+      },
       home: const StartupScreen(),
     );
   }

@@ -4,9 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/dates.dart';
+import '../../core/numbers.dart';
 import '../../data/models/audit_event.dart';
 import '../../domain/attendance_views.dart';
 import '../../state/app_state.dart';
+import '../widgets/bottom_padding.dart';
 import '../widgets/sync_status_chip.dart';
 
 /// RF-08: historial de asistencia con correcciones y auditoría administrativa.
@@ -95,14 +97,17 @@ class _AdminAuditScreenState extends State<AdminAuditScreen> {
       );
     }
     return ListView.builder(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: EdgeInsets.only(
+        top: 8,
+        bottom: BottomPadding.of(context, minimum: 8),
+      ),
       itemCount: _rows.length,
       itemBuilder: (context, index) {
         final row = _rows[index];
         return Card(
           child: ExpansionTile(
             title: Text(
-              '${row.service.name} · ${row.record.total}',
+              '${row.service.name} · ${row.record.total.humanizedCount()}',
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
             subtitle: Column(
@@ -147,7 +152,7 @@ class _AdminAuditScreenState extends State<AdminAuditScreen> {
                           dense: true,
                           leading: const Icon(Icons.history),
                           title: Text(
-                            '${view.revision.previousTotal} → ${view.revision.newTotal}',
+                            '${view.revision.previousTotal.humanizedCount()} → ${view.revision.newTotal.humanizedCount()}',
                           ),
                           subtitle: Text(
                             '${formatDateTimeEs(view.revision.changedAt)}'
@@ -176,7 +181,10 @@ class _AdminAuditScreenState extends State<AdminAuditScreen> {
     }
     final encoder = const JsonEncoder.withIndent('  ');
     return ListView.builder(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: EdgeInsets.only(
+        top: 8,
+        bottom: BottomPadding.of(context, minimum: 8),
+      ),
       itemCount: _events.length,
       itemBuilder: (context, index) {
         final event = _events[index];

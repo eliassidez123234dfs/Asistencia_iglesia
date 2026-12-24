@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/numbers.dart';
 import '../../state/app_state.dart';
+import '../widgets/bottom_padding.dart';
 import 'admin_audit_screen.dart';
 import 'admin_operators_screen.dart';
 import 'admin_reports_screen.dart';
@@ -83,7 +85,10 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Administración')),
       body: ListView(
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        padding: EdgeInsets.only(
+          top: 12,
+          bottom: BottomPadding.of(context, minimum: 12),
+        ),
         children: [
           if (_pending > 0)
             Container(
@@ -103,7 +108,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
                     child: Text(
                       _pending == 1
                           ? '1 cambio guardado en el dispositivo, pendiente de sincronizar.'
-                          : '$_pending cambios guardados en el dispositivo, pendientes de sincronizar.',
+                          : '${_pending.humanizedCount()} cambios guardados en el dispositivo, pendientes de sincronizar.',
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                   ),

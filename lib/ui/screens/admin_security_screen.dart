@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 import '../../data/repositories/security_repository.dart';
 import '../../state/app_state.dart';
 import 'recovery_code_screen.dart';
+import '../widgets/bottom_padding.dart';
+import '../widgets/version_indicator.dart';
 
 /// RF-02: cambiar PIN y regenerar el código de recuperación.
 class AdminSecurityScreen extends StatefulWidget {
@@ -68,6 +70,7 @@ class _AdminSecurityScreenState extends State<AdminSecurityScreen> {
   }
 
   Future<void> _regenerate() async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -107,9 +110,12 @@ class _AdminSecurityScreenState extends State<AdminSecurityScreen> {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: const Text('Seguridad')),
-      body: SafeArea(
+      body: SafeArea(top: true, left: true, right: true, bottom: false,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: EdgeInsets.all(16).copyWith(
+            bottom: BottomPadding.of(context, minimum: 16),
+          ),
           children: [
             const Text(
               'Cambiar el PIN',
@@ -118,6 +124,7 @@ class _AdminSecurityScreenState extends State<AdminSecurityScreen> {
             const SizedBox(height: 10),
             TextField(
               controller: _current,
+              textInputAction: TextInputAction.next,
               keyboardType: TextInputType.number,
               obscureText: true,
               maxLength: 6,
@@ -127,6 +134,7 @@ class _AdminSecurityScreenState extends State<AdminSecurityScreen> {
             const SizedBox(height: 8),
             TextField(
               controller: _newPin,
+              textInputAction: TextInputAction.next,
               keyboardType: TextInputType.number,
               obscureText: true,
               maxLength: 6,
@@ -138,6 +146,7 @@ class _AdminSecurityScreenState extends State<AdminSecurityScreen> {
             const SizedBox(height: 8),
             TextField(
               controller: _confirm,
+              textInputAction: TextInputAction.done,
               keyboardType: TextInputType.number,
               obscureText: true,
               maxLength: 6,
@@ -193,6 +202,8 @@ class _AdminSecurityScreenState extends State<AdminSecurityScreen> {
                 ),
               ),
             ),
+            const SizedBox(height: 16),
+            const Center(child: VersionIndicator()),
           ],
         ),
       ),

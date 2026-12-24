@@ -16,3 +16,4 @@ Dependencias gratuitas y de código abierto (pub.dev):
 | intl | BSD-3-Clause |
 | connectivity_plus | BSD-3-Clause |
 | supabase_flutter | MIT |
+| package_info_plus | BSD-3-Clause |

@@ -2,11 +2,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/dates.dart';
+import '../../core/numbers.dart';
+import '../../core/strings.dart';
 import '../../data/models/church_service.dart';
 import '../../domain/attendance_views.dart';
 import '../../domain/sync_status.dart';
 import '../../state/app_state.dart';
 import '../theme.dart';
+import '../widgets/bottom_padding.dart';
 import '../widgets/sync_status_chip.dart';
 
 /// RF-07: conteos por fecha, periodo y culto con estados reales de sync.
@@ -145,7 +148,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                   '${row.occurrence.scheduledTime}',
                 ),
                 const SizedBox(height: 12),
-                Text('Total: ${row.record.total}'),
+                Text('Total: ${row.record.total.humanizedCount()}'),
                 Text(
                   'Registró: ${row.recorder?.name ?? 'No disponible'}',
                 ),
@@ -160,7 +163,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                   ),
                 const SizedBox(height: 8),
                 SyncStatusChip(status: row.record.syncStatus),
-                if (row.record.lastError != null) ...[
+                if (row.record.lastError.isUsable) ...[
                   const SizedBox(height: 6),
                   Text(
                     row.record.lastError!,
@@ -182,7 +185,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
-                        '${view.revision.previousTotal} → ${view.revision.newTotal}'
+                        '${view.revision.previousTotal.humanizedCount()} → ${view.revision.newTotal.humanizedCount()}'
                         ' · ${formatDateTimeEs(view.revision.changedAt)}'
                         '${view.changedBy == null ? '' : ' · ${view.changedBy!.name}'}',
                       ),
@@ -302,7 +305,9 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
                 : ListView(
-                    padding: const EdgeInsets.only(bottom: 24),
+                    padding: EdgeInsets.only(
+                      bottom: BottomPadding.of(context, minimum: 24),
+                    ),
                     children: [
                       Card(
                         child: Padding(
@@ -312,7 +317,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                             children: [
                               const Text('Total del periodo'),
                               Text(
-                                '$grandTotal',
+                                grandTotal.humanizedCount(),
                                 style: const TextStyle(
                                   fontSize: 34,
                                   fontWeight: FontWeight.bold,
@@ -329,7 +334,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                                       children: [
                                         Expanded(child: Text(entry.key)),
                                         Text(
-                                          '${entry.value}',
+                                          entry.value.humanizedCount(),
                                           style: const TextStyle(
                                             fontWeight: FontWeight.w700,
                                           ),
@@ -343,21 +348,21 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                                 runSpacing: 6,
                                 children: [
                                   _CountBadge(
-                                    label: 'Pendientes: $pending',
+                                    label: 'Pendientes: ${pending.humanizedCount()}',
                                     color: syncColor(SyncStatus.pending),
                                   ),
                                   _CountBadge(
-                                    label: 'Sincronizados: $synced',
+                                    label: 'Sincronizados: ${synced.humanizedCount()}',
                                     color: syncColor(SyncStatus.synced),
                                   ),
                                   if (conflicts > 0)
                                     _CountBadge(
-                                      label: 'Conflictos: $conflicts',
+                                      label: 'Conflictos: ${conflicts.humanizedCount()}',
                                       color: syncColor(SyncStatus.conflict),
                                     ),
                                   if (errors > 0)
                                     _CountBadge(
-                                      label: 'Errores: $errors',
+                                      label: 'Errores: ${errors.humanizedCount()}',
                                       color: syncColor(SyncStatus.error),
                                     ),
                                 ],
@@ -382,7 +387,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                         Card(
                           child: ListTile(
                             title: Text(
-                              '${row.service.name} · ${row.record.total}',
+                              '${row.service.name} · ${row.record.total.humanizedCount()}',
                               style: const TextStyle(fontWeight: FontWeight.w700),
                             ),
                             subtitle: Column(

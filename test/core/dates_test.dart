@@ -1,7 +1,12 @@
 import 'package:app_iglesia/core/dates.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 void main() {
+  setUpAll(() async {
+    await initializeDateFormatting('es');
+  });
+
   test('isoDate y parseIsoDate son estables', () {
     final date = DateTime(2026, 1, 5, 18, 30);
     expect(isoDate(date), '2026-01-05');

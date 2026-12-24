@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../data/models/operator.dart';
 import '../../state/app_state.dart';
+import '../widgets/bottom_padding.dart';
 
 /// RF-03: mantener la lista de hermanos que pueden registrar asistencia.
 class AdminOperatorsScreen extends StatefulWidget {
@@ -150,7 +151,10 @@ class _AdminOperatorsScreenState extends State<AdminOperatorsScreen> {
                   ),
                 )
               : ListView.builder(
-                  padding: const EdgeInsets.only(bottom: 88, top: 8),
+                  padding: EdgeInsets.only(
+                    bottom: BottomPadding.of(context, minimum: 88),
+                    top: 8,
+                  ),
                   itemCount: _operators.length,
                   itemBuilder: (context, index) {
                     final person = _operators[index];

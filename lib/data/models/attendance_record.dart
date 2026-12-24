@@ -1,5 +1,6 @@
 import '../../core/dates.dart';
 import '../../domain/sync_status.dart';
+import 'attendance_counts.dart';
 
 /// Conteo total de asistentes para una ocurrencia.
 class AttendanceRecord {
@@ -11,6 +12,7 @@ class AttendanceRecord {
     required this.clientUpdatedAt,
     required this.revision,
     required this.syncStatus,
+    this.counts,
     this.recordedBy,
     this.serverUpdatedAt,
     this.lastError,
@@ -19,6 +21,7 @@ class AttendanceRecord {
   final String id;
   final String occurrenceId;
   final int total;
+  final AttendanceCounts? counts;
   final String? recordedBy;
   final DateTime recordedAt;
   final DateTime clientUpdatedAt;
@@ -29,6 +32,8 @@ class AttendanceRecord {
 
   AttendanceRecord copyWith({
     int? total,
+    AttendanceCounts? counts,
+    bool clearCounts = false,
     String? recordedBy,
     DateTime? recordedAt,
     DateTime? clientUpdatedAt,
@@ -41,6 +46,7 @@ class AttendanceRecord {
       id: id,
       occurrenceId: occurrenceId,
       total: total ?? this.total,
+      counts: clearCounts ? null : counts ?? this.counts,
       recordedBy: recordedBy ?? this.recordedBy,
       recordedAt: recordedAt ?? this.recordedAt,
       clientUpdatedAt: clientUpdatedAt ?? this.clientUpdatedAt,
@@ -55,6 +61,13 @@ class AttendanceRecord {
         'id': id,
         'occurrence_id': occurrenceId,
         'total': total,
+        'children': counts?.children,
+        'teens': counts?.teens,
+        'brothers': counts?.brothers,
+        'sisters': counts?.sisters,
+        'visitors': counts?.visitors,
+        'facebook': counts?.facebook,
+        'youtube': counts?.youtube,
         'recorded_by': recordedBy,
         'recorded_at': isoDateTime(recordedAt),
         'client_updated_at': isoDateTime(clientUpdatedAt),
@@ -70,6 +83,7 @@ class AttendanceRecord {
         id: map['id']! as String,
         occurrenceId: map['occurrence_id']! as String,
         total: map['total']! as int,
+        counts: AttendanceCounts.fromColumns(map),
         recordedBy: map['recorded_by'] as String?,
         recordedAt: parseIsoDateTime(map['recorded_at']! as String),
         clientUpdatedAt: parseIsoDateTime(map['client_updated_at']! as String),

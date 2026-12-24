@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../data/repositories/security_repository.dart';
 import '../../state/app_state.dart';
+import '../widgets/bottom_padding.dart';
 import 'recovery_code_screen.dart';
 
 /// RF-01: primera ejecución, creación del PIN de administración.
@@ -65,9 +66,12 @@ class _SetupPinScreenState extends State<SetupPinScreen> {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: const Text('Configuración inicial')),
-      body: SafeArea(
+      body: SafeArea(top: true, left: true, right: true, bottom: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: EdgeInsets.all(20).copyWith(
+            bottom: BottomPadding.of(context, minimum: 20),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -96,6 +100,7 @@ class _SetupPinScreenState extends State<SetupPinScreen> {
               const SizedBox(height: 24),
               TextField(
                 controller: _pin,
+                textInputAction: TextInputAction.next,
                 keyboardType: TextInputType.number,
                 obscureText: true,
                 maxLength: 6,
@@ -108,6 +113,7 @@ class _SetupPinScreenState extends State<SetupPinScreen> {
               const SizedBox(height: 8),
               TextField(
                 controller: _confirm,
+                textInputAction: TextInputAction.done,
                 keyboardType: TextInputType.number,
                 obscureText: true,
                 maxLength: 6,

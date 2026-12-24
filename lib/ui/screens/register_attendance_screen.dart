@@ -1,15 +1,19 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/dates.dart';
+import '../../core/numbers.dart';
+import '../../core/strings.dart';
+import '../../data/models/attendance_counts.dart';
 import '../../data/models/attendance_record.dart';
 import '../../data/models/operator.dart';
 import '../../domain/attendance_views.dart';
 import '../../state/app_state.dart';
+import '../widgets/bottom_padding.dart';
+import '../widgets/counter_stepper.dart';
 import '../widgets/sync_status_chip.dart';
 
-/// RF-05 y RF-06: seleccionar registrador, ingresar o corregir el total.
+/// RF-05 y RF-06: seleccionar registrador y contar asistentes por categoría.
 class RegisterAttendanceScreen extends StatefulWidget {
   const RegisterAttendanceScreen({super.key, required this.item});
 
@@ -22,8 +26,8 @@ class RegisterAttendanceScreen extends StatefulWidget {
 
 class _RegisterAttendanceScreenState extends State<RegisterAttendanceScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _totalController = TextEditingController();
   late AttendanceRecord? _record;
+  late AttendanceCounts _counts;
   List<Operator> _operators = const [];
   List<RevisionView> _revisions = const [];
   String? _selectedOperatorId;
@@ -35,14 +39,8 @@ class _RegisterAttendanceScreenState extends State<RegisterAttendanceScreen> {
   void initState() {
     super.initState();
     _record = widget.item.record;
-    _totalController.text = _record?.total.toString() ?? '';
+    _counts = _record?.counts ?? AttendanceCounts.zero;
     _load();
-  }
-
-  @override
-  void dispose() {
-    _totalController.dispose();
-    super.dispose();
   }
 
   Future<void> _load() async {
@@ -66,16 +64,15 @@ class _RegisterAttendanceScreenState extends State<RegisterAttendanceScreen> {
     });
   }
 
+  void _setCounts(AttendanceCounts counts) {
+    setState(() => _counts = counts);
+  }
+
   Future<void> _save() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final operatorId = _selectedOperatorId;
     if (operatorId == null) {
       setState(() => _error = 'Seleccione quién está registrando.');
-      return;
-    }
-    final total = int.tryParse(_totalController.text.trim());
-    if (total == null || total < 0) {
-      setState(() => _error = 'Ingrese un total entero no negativo.');
       return;
     }
     setState(() {
@@ -87,7 +84,7 @@ class _RegisterAttendanceScreenState extends State<RegisterAttendanceScreen> {
       final operator = _operators.firstWhere((o) => o.id == operatorId);
       final saved = await state.attendance.saveCount(
         occurrenceId: widget.item.occurrence.id,
-        total: total,
+        counts: _counts,
         operatorId: operatorId,
         actor: operator.name,
       );
@@ -96,6 +93,7 @@ class _RegisterAttendanceScreenState extends State<RegisterAttendanceScreen> {
       if (!mounted) return;
       setState(() {
         _record = saved;
+        _counts = saved.counts ?? _counts;
         _revisions = revisions;
         _saving = false;
       });
@@ -123,14 +121,20 @@ class _RegisterAttendanceScreenState extends State<RegisterAttendanceScreen> {
     final record = _record;
     final leader = service.leader;
     final theme = Theme.of(context);
+    final legacyTotal =
+        record != null && record.counts == null && record.total > 0;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Registrar asistencia')),
-      body: SafeArea(
+      body: SafeArea(top: true, left: true, right: true, bottom: false,
         child: _loading
             ? const Center(child: CircularProgressIndicator())
             : SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: EdgeInsets.all(16).copyWith(
+                  bottom: BottomPadding.of(context, minimum: 16),
+                ),
                 child: Form(
                   key: _formKey,
                   child: Column(
@@ -179,7 +183,7 @@ class _RegisterAttendanceScreenState extends State<RegisterAttendanceScreen> {
                                       style: TextStyle(fontSize: 16),
                                     ),
                                     Text(
-                                      '${record.total}',
+                                      record.total.humanizedCount(),
                                       style: const TextStyle(
                                         fontSize: 20,
                                         fontWeight: FontWeight.bold,
@@ -189,13 +193,25 @@ class _RegisterAttendanceScreenState extends State<RegisterAttendanceScreen> {
                                 ),
                                 const SizedBox(height: 8),
                                 SyncStatusChip(status: record.syncStatus),
-                                if (record.lastError != null) ...[
+                                if (record.lastError.isUsable) ...[
                                   const SizedBox(height: 6),
                                   Text(
                                     record.lastError!,
                                     style: TextStyle(
                                       color: theme.colorScheme.error,
                                       fontSize: 13,
+                                    ),
+                                  ),
+                                ],
+                                if (legacyTotal) ...[
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    'Registro anterior al desglose por categorías: '
+                                    'solo guardó el total. Registre los conteos; '
+                                    'el nuevo total será su suma.',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      color: theme.colorScheme.onSurfaceVariant,
                                     ),
                                   ),
                                 ],
@@ -206,7 +222,7 @@ class _RegisterAttendanceScreenState extends State<RegisterAttendanceScreen> {
                         if (_revisions.isNotEmpty)
                           ExpansionTile(
                             title: Text(
-                              'Correcciones anteriores (${_revisions.length})',
+                              'Correcciones anteriores (${_revisions.length.humanizedCount()})',
                             ),
                             children: [
                               for (final view in _revisions)
@@ -214,7 +230,7 @@ class _RegisterAttendanceScreenState extends State<RegisterAttendanceScreen> {
                                   dense: true,
                                   leading: const Icon(Icons.history),
                                   title: Text(
-                                    '${view.revision.previousTotal} → ${view.revision.newTotal}',
+                                    '${view.revision.previousTotal.humanizedCount()} → ${view.revision.newTotal.humanizedCount()}',
                                   ),
                                   subtitle: Text(
                                     '${formatDateTimeEs(view.revision.changedAt)}'
@@ -269,27 +285,203 @@ class _RegisterAttendanceScreenState extends State<RegisterAttendanceScreen> {
                               value == null ? 'Seleccione un hermano' : null,
                         ),
                       const SizedBox(height: 16),
-                      TextFormField(
-                        controller: _totalController,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                        decoration: const InputDecoration(
-                          labelText: 'Total de asistentes',
-                          prefixIcon: Icon(Icons.groups_outlined),
+                      const Text(
+                        'Conteo presencial',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
                         ),
-                        validator: (value) {
-                          final text = value?.trim() ?? '';
-                          if (text.isEmpty) return 'Ingrese el total';
-                          final number = int.tryParse(text);
-                          if (number == null || number < 0) {
-                            return 'Debe ser un número entero no negativo';
-                          }
-                          return null;
-                        },
+                      ),
+                      const SizedBox(height: 8),
+                      Card(
+                        margin: EdgeInsets.zero,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 4,
+                          ),
+                          child: Column(
+                            children: [
+                              CounterStepper(
+                                label: 'Niños',
+                                value: _counts.children,
+                                onIncrement: () => _setCounts(
+                                  _counts.copyWith(
+                                    children: _counts.children + 1,
+                                  ),
+                                ),
+                                onDecrement: _counts.children == 0
+                                    ? null
+                                    : () => _setCounts(
+                                          _counts.copyWith(
+                                            children: _counts.children - 1,
+                                          ),
+                                        ),
+                              ),
+                              const Divider(height: 1),
+                              CounterStepper(
+                                label: 'Adolescentes',
+                                value: _counts.teens,
+                                onIncrement: () => _setCounts(
+                                  _counts.copyWith(
+                                    teens: _counts.teens + 1,
+                                  ),
+                                ),
+                                onDecrement: _counts.teens == 0
+                                    ? null
+                                    : () => _setCounts(
+                                          _counts.copyWith(
+                                            teens: _counts.teens - 1,
+                                          ),
+                                        ),
+                              ),
+                              const Divider(height: 1),
+                              CounterStepper(
+                                label: 'Hermanos',
+                                value: _counts.brothers,
+                                onIncrement: () => _setCounts(
+                                  _counts.copyWith(
+                                    brothers: _counts.brothers + 1,
+                                  ),
+                                ),
+                                onDecrement: _counts.brothers == 0
+                                    ? null
+                                    : () => _setCounts(
+                                          _counts.copyWith(
+                                            brothers: _counts.brothers - 1,
+                                          ),
+                                        ),
+                              ),
+                              const Divider(height: 1),
+                              CounterStepper(
+                                label: 'Hermanas',
+                                value: _counts.sisters,
+                                onIncrement: () => _setCounts(
+                                  _counts.copyWith(
+                                    sisters: _counts.sisters + 1,
+                                  ),
+                                ),
+                                onDecrement: _counts.sisters == 0
+                                    ? null
+                                    : () => _setCounts(
+                                          _counts.copyWith(
+                                            sisters: _counts.sisters - 1,
+                                          ),
+                                        ),
+                              ),
+                              const Divider(height: 1),
+                              CounterStepper(
+                                label: 'Visitas',
+                                value: _counts.visitors,
+                                onIncrement: () => _setCounts(
+                                  _counts.copyWith(
+                                    visitors: _counts.visitors + 1,
+                                  ),
+                                ),
+                                onDecrement: _counts.visitors == 0
+                                    ? null
+                                    : () => _setCounts(
+                                          _counts.copyWith(
+                                            visitors: _counts.visitors - 1,
+                                          ),
+                                        ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      const Text(
+                        'Conteo virtual (opcional)',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Deje en 0 las redes que no se usaron en este culto.',
+                        style: TextStyle(fontSize: 13, color: Colors.black54),
+                      ),
+                      const SizedBox(height: 8),
+                      Card(
+                        margin: EdgeInsets.zero,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 4,
+                          ),
+                          child: Column(
+                            children: [
+                              CounterStepper(
+                                label: 'Facebook',
+                                value: _counts.facebook,
+                                onIncrement: () => _setCounts(
+                                  _counts.copyWith(
+                                    facebook: _counts.facebook + 1,
+                                  ),
+                                ),
+                                onDecrement: _counts.facebook == 0
+                                    ? null
+                                    : () => _setCounts(
+                                          _counts.copyWith(
+                                            facebook: _counts.facebook - 1,
+                                          ),
+                                        ),
+                              ),
+                              const Divider(height: 1),
+                              CounterStepper(
+                                label: 'YouTube',
+                                value: _counts.youtube,
+                                onIncrement: () => _setCounts(
+                                  _counts.copyWith(
+                                    youtube: _counts.youtube + 1,
+                                  ),
+                                ),
+                                onDecrement: _counts.youtube == 0
+                                    ? null
+                                    : () => _setCounts(
+                                          _counts.copyWith(
+                                            youtube: _counts.youtube - 1,
+                                          ),
+                                        ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Card(
+                        margin: EdgeInsets.zero,
+                        color: theme.colorScheme.primaryContainer,
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Row(
+                            children: [
+                              const Expanded(
+                                child: Text(
+                                  'Suma total',
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Text(
+                                _counts.total.humanizedCount(),
+                                style: const TextStyle(
+                                  fontSize: 30,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                       const SizedBox(height: 6),
                       const Text(
-                        'Solo se guarda el total de asistentes; no se registran nombres.',
+                        'No se registran nombres; solo conteos por categoría.',
                         style: TextStyle(fontSize: 13, color: Colors.black54),
                       ),
                       if (_error != null) ...[

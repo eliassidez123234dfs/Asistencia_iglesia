@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../state/app_state.dart';
+import '../widgets/bottom_padding.dart';
 import 'admin_home_screen.dart';
 import 'recovery_code_screen.dart';
 
@@ -105,9 +106,12 @@ class _AdminGateScreenState extends State<AdminGateScreen> {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: const Text('Administración')),
-      body: SafeArea(
+      body: SafeArea(top: true, left: true, right: true, bottom: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: EdgeInsets.all(20).copyWith(
+            bottom: BottomPadding.of(context, minimum: 20),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -170,6 +174,7 @@ class _AdminGateScreenState extends State<AdminGateScreen> {
                 const SizedBox(height: 16),
                 TextField(
                   controller: _code,
+                  textInputAction: TextInputAction.next,
                   textCapitalization: TextCapitalization.characters,
                   decoration: const InputDecoration(
                     labelText: 'Código de recuperación',
@@ -180,6 +185,7 @@ class _AdminGateScreenState extends State<AdminGateScreen> {
                 const SizedBox(height: 12),
                 TextField(
                   controller: _newPin,
+                  textInputAction: TextInputAction.next,
                   keyboardType: TextInputType.number,
                   obscureText: true,
                   maxLength: 6,
@@ -191,6 +197,7 @@ class _AdminGateScreenState extends State<AdminGateScreen> {
                 ),
                 TextField(
                   controller: _confirmNewPin,
+                  textInputAction: TextInputAction.done,
                   keyboardType: TextInputType.number,
                   obscureText: true,
                   maxLength: 6,

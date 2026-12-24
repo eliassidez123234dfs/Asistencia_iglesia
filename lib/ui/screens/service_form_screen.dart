@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/dates.dart';
 import '../../data/models/church_service.dart';
 import '../../state/app_state.dart';
+import '../widgets/bottom_padding.dart';
 
 /// RF-04: crear, editar o desactivar un culto.
 class ServiceFormScreen extends StatefulWidget {
@@ -21,6 +22,7 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
   late final TextEditingController _leader;
+  final FocusNode _leaderFocus = FocusNode();
   late Recurrence _recurrence;
   late int _weekdays;
   late DateTime _startDate;
@@ -53,6 +55,7 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
 
   @override
   void dispose() {
+    _leaderFocus.dispose();
     _name.dispose();
     _leader.dispose();
     super.dispose();
@@ -60,6 +63,7 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
 
   Future<void> _pickDate({required bool isStart}) async {
     final initial = isStart ? _startDate : (_endDate ?? _startDate);
+    FocusManager.instance.primaryFocus?.unfocus();
     final picked = await showDatePicker(
       context: context,
       initialDate: initial,
@@ -81,6 +85,7 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
   }
 
   Future<void> _pickTime() async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final picked = await showTimePicker(
       context: context,
       initialTime: _time,
@@ -146,6 +151,7 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
     final service = widget.service!;
     final activating = !service.active;
     if (!activating) {
+      FocusManager.instance.primaryFocus?.unfocus();
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
@@ -185,9 +191,12 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
       appBar: AppBar(
         title: Text(_editing ? 'Editar culto' : 'Nuevo culto'),
       ),
-      body: SafeArea(
+      body: SafeArea(top: true, left: true, right: true, bottom: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: EdgeInsets.all(16).copyWith(
+            bottom: BottomPadding.of(context, minimum: 16),
+          ),
           child: Form(
             key: _formKey,
             child: Column(
@@ -195,6 +204,8 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
               children: [
                 TextFormField(
                   controller: _name,
+                  textInputAction: TextInputAction.next,
+                  onFieldSubmitted: (_) => _leaderFocus.requestFocus(),
                   textCapitalization: TextCapitalization.sentences,
                   decoration: const InputDecoration(
                     labelText: 'Nombre del culto',
@@ -317,6 +328,9 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _leader,
+                  focusNode: _leaderFocus,
+                  textInputAction: TextInputAction.done,
+                  onFieldSubmitted: (_) => _save(),
                   textCapitalization: TextCapitalization.words,
                   decoration: const InputDecoration(
                     labelText: 'Responsable del culto (opcional)',

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../data/repositories/settings_repository.dart';
 import '../../state/app_state.dart';
+import '../widgets/bottom_padding.dart';
 import 'reception_screen.dart';
 
 /// Muestra el código de recuperación una sola vez (RF-01, RF-02).
@@ -48,9 +49,11 @@ class _RecoveryCodeScreenState extends State<RecoveryCodeScreen> {
         title: Text(widget.title),
         automaticallyImplyLeading: !widget.firstRun,
       ),
-      body: SafeArea(
+      body: SafeArea(top: true, left: true, right: true, bottom: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+          padding: EdgeInsets.all(20).copyWith(
+            bottom: BottomPadding.of(context, minimum: 20),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

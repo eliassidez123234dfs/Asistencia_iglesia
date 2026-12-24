@@ -11,7 +11,7 @@ class AppDatabase {
   final String? _databasePath;
   Database? _db;
 
-  static const int schemaVersion = 1;
+  static const int schemaVersion = 2;
 
   Future<Database> get database async {
     final existing = _db;
@@ -89,6 +89,13 @@ class AppDatabase {
         id TEXT PRIMARY KEY,
         occurrence_id TEXT NOT NULL UNIQUE REFERENCES occurrences(id),
         total INTEGER NOT NULL CHECK (total >= 0),
+        children INTEGER CHECK (children IS NULL OR children >= 0),
+        teens INTEGER CHECK (teens IS NULL OR teens >= 0),
+        brothers INTEGER CHECK (brothers IS NULL OR brothers >= 0),
+        sisters INTEGER CHECK (sisters IS NULL OR sisters >= 0),
+        visitors INTEGER CHECK (visitors IS NULL OR visitors >= 0),
+        facebook INTEGER CHECK (facebook IS NULL OR facebook >= 0),
+        youtube INTEGER CHECK (youtube IS NULL OR youtube >= 0),
         recorded_by TEXT,
         recorded_at TEXT NOT NULL,
         client_updated_at TEXT NOT NULL,
@@ -169,6 +176,21 @@ class AppDatabase {
   }
 
   static Future<void> _upgrade(Database db, int oldVersion, int newVersion) async {
-    // Las migraciones futuras se agregan aquí preservando datos (RNF-02).
+    if (oldVersion < 2) {
+      for (final column in const [
+        'children',
+        'teens',
+        'brothers',
+        'sisters',
+        'visitors',
+        'facebook',
+        'youtube',
+      ]) {
+        await db.execute(
+          'ALTER TABLE attendance_records ADD COLUMN $column INTEGER '
+          'CHECK ($column IS NULL OR $column >= 0)',
+        );
+      }
+    }
   }
 }

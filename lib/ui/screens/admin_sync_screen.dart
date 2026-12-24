@@ -2,12 +2,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/dates.dart';
+import '../../core/numbers.dart';
+import '../../core/strings.dart';
 import '../../data/models/outbox_operation.dart';
 import '../../data/models/sync_conflict.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../../domain/sync_status.dart';
 import '../../state/app_state.dart';
 import '../theme.dart';
+import '../widgets/bottom_padding.dart';
 
 /// Estado de sincronización y configuración de Supabase (RF-09, RF-10).
 class AdminSyncScreen extends StatefulWidget {
@@ -101,7 +104,7 @@ class _AdminSyncScreenState extends State<AdminSyncScreen> {
     setState(() => _syncing = false);
     final text = summary.skipped
         ? (summary.message ?? 'Sincronización no ejecutada.')
-        : 'Enviadas: ${summary.sent} · Conflictos: ${summary.conflicts} · Fallidas: ${summary.failed}';
+        : 'Enviadas: ${summary.sent.humanizedCount()} · Conflictos: ${summary.conflicts.humanizedCount()} · Fallidas: ${summary.failed.humanizedCount()}';
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
@@ -109,11 +112,13 @@ class _AdminSyncScreenState extends State<AdminSyncScreen> {
     switch (conflict.entity) {
       case 'attendance_records':
         final record = conflict.local['record'];
-        if (record is Map) return '${record['total']}';
+        if (record is Map) {
+          return (record['total']?.toString()).orPlaceholder('—');
+        }
         return '—';
       case 'services':
       case 'operators':
-        return '${conflict.local['name'] ?? '—'}';
+        return (conflict.local['name']?.toString()).orPlaceholder('—');
       default:
         return '—';
     }
@@ -124,10 +129,10 @@ class _AdminSyncScreenState extends State<AdminSyncScreen> {
       case 'attendance_records':
         final nested = conflict.remote['record'];
         final map = nested is Map ? nested : conflict.remote;
-        return '${map['total'] ?? '—'}';
+        return (map['total']?.toString()).orPlaceholder('—');
       case 'services':
       case 'operators':
-        return '${conflict.remote['name'] ?? '—'}';
+        return (conflict.remote['name']?.toString()).orPlaceholder('—');
       default:
         return '—';
     }
@@ -169,7 +174,11 @@ class _AdminSyncScreenState extends State<AdminSyncScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
-              padding: const EdgeInsets.all(16),
+              keyboardDismissBehavior:
+                  ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: EdgeInsets.all(16).copyWith(
+                bottom: BottomPadding.of(context, minimum: 16),
+              ),
               children: [
                 Card(
                   margin: EdgeInsets.zero,
@@ -183,11 +192,11 @@ class _AdminSyncScreenState extends State<AdminSyncScreen> {
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 10),
-                        _row('Registros confirmados por el servidor', '$syncedRecords'),
-                        _row('Registros pendientes', '$pendingRecords'),
-                        _row('Registros con error', '$errorRecords'),
-                        _row('Registros en conflicto', '$conflictRecords'),
-                        _row('Operaciones en cola', '$_pendingOps'),
+                        _row('Registros confirmados por el servidor', syncedRecords.humanizedCount()),
+                        _row('Registros pendientes', pendingRecords.humanizedCount()),
+                        _row('Registros con error', errorRecords.humanizedCount()),
+                        _row('Registros en conflicto', conflictRecords.humanizedCount()),
+                        _row('Operaciones en cola', _pendingOps.humanizedCount()),
                         _row(
                           'Última sincronización',
                           _lastSyncAt == null
@@ -224,6 +233,7 @@ class _AdminSyncScreenState extends State<AdminSyncScreen> {
                 const SizedBox(height: 12),
                 TextField(
                   controller: _url,
+                  textInputAction: TextInputAction.next,
                   onChanged: (_) => setState(() {}),
                   keyboardType: TextInputType.url,
                   decoration: const InputDecoration(
@@ -234,7 +244,9 @@ class _AdminSyncScreenState extends State<AdminSyncScreen> {
                 const SizedBox(height: 12),
                 TextField(
                   controller: _anonKey,
+                  textInputAction: TextInputAction.done,
                   obscureText: true,
+                  onSubmitted: (_) => _saveConfig(),
                   decoration: const InputDecoration(
                     labelText: 'Clave pública (anon key)',
                   ),
@@ -260,7 +272,7 @@ class _AdminSyncScreenState extends State<AdminSyncScreen> {
                 if (_conflicts.isNotEmpty) ...[
                   const SizedBox(height: 20),
                   Text(
-                    'Conflictos por resolver (${_conflicts.length})',
+                    'Conflictos por resolver (${_conflicts.length.humanizedCount()})',
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
@@ -291,7 +303,7 @@ class _AdminSyncScreenState extends State<AdminSyncScreen> {
                               'Este dispositivo: ${_conflictLocalValue(conflict)} · '
                               'Servidor: ${_conflictRemoteValue(conflict)}',
                             ),
-                            if (conflict.message != null)
+                            if (conflict.message.isUsable)
                               Padding(
                                 padding: const EdgeInsets.only(top: 2),
                                 child: Text(
@@ -358,8 +370,8 @@ class _AdminSyncScreenState extends State<AdminSyncScreen> {
                           style: const TextStyle(fontSize: 14),
                         ),
                         subtitle: Text(
-                          '${formatDateTimeEs(op.createdAt)} · intentos: ${op.attempts}'
-                          '${op.lastError == null ? '' : '\n${op.lastError}'}',
+                          '${formatDateTimeEs(op.createdAt)} · intentos: ${op.attempts.humanizedCount()}'
+                          '${op.lastError.isUsable ? '\n${op.lastError}' : ''}',
                           style: const TextStyle(fontSize: 12),
                         ),
                       ),
