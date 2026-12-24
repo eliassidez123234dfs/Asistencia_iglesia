@@ -252,15 +252,19 @@ class _RegisterAttendanceScreenState extends State<RegisterAttendanceScreen> {
                         Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: Colors.orange.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(10),
+                            color: theme.colorScheme.secondaryContainer,
+                            borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: Colors.orange.withValues(alpha: 0.6),
+                              color: theme.colorScheme.secondary,
                             ),
                           ),
-                          child: const Text(
+                          child: Text(
                             'No hay hermanos activos en recepción. '
                             'Administración debe agregarlos para poder registrar.',
+                            style: TextStyle(
+                              color: theme.colorScheme.onSecondaryContainer,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                         )
                       else
@@ -399,9 +403,12 @@ class _RegisterAttendanceScreenState extends State<RegisterAttendanceScreen> {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      const Text(
+                      Text(
                         'Deje en 0 las redes que no se usaron en este culto.',
-                        style: TextStyle(fontSize: 13, color: Colors.black54),
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       Card(
@@ -454,25 +461,34 @@ class _RegisterAttendanceScreenState extends State<RegisterAttendanceScreen> {
                       Card(
                         margin: EdgeInsets.zero,
                         color: theme.colorScheme.primaryContainer,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(18),
+                          side: BorderSide(
+                            color: theme.colorScheme.primary
+                                .withValues(alpha: 0.35),
+                          ),
+                        ),
                         child: Padding(
                           padding: const EdgeInsets.all(16),
                           child: Row(
                             children: [
-                              const Expanded(
+                              Expanded(
                                 child: Text(
                                   'Suma total',
                                   style: TextStyle(
                                     fontSize: 18,
                                     fontWeight: FontWeight.bold,
+                                    color: theme.colorScheme.onPrimaryContainer,
                                   ),
                                 ),
                               ),
                               const SizedBox(width: 12),
                               Text(
                                 _counts.total.humanizedCount(),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 30,
                                   fontWeight: FontWeight.bold,
+                                  color: theme.colorScheme.onPrimaryContainer,
                                 ),
                               ),
                             ],
@@ -480,9 +496,12 @@ class _RegisterAttendanceScreenState extends State<RegisterAttendanceScreen> {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      const Text(
+                      Text(
                         'No se registran nombres; solo conteos por categoría.',
-                        style: TextStyle(fontSize: 13, color: Colors.black54),
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
                       ),
                       if (_error != null) ...[
                         const SizedBox(height: 10),

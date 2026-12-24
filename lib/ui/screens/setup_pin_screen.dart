@@ -91,11 +91,11 @@ class _SetupPinScreenState extends State<SetupPinScreen> {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'No hay cultos ni hermanos precargados; usted los configurará '
                 'después de crear el PIN.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.black54),
+                style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 24),
               TextField(

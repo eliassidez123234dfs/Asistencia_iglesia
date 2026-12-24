@@ -60,16 +60,17 @@ class _AdminAuditScreenState extends State<AdminAuditScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final onPrimary = Theme.of(context).colorScheme.onPrimary;
     return DefaultTabController(
       length: 2,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Historial y auditoría'),
-          bottom: const TabBar(
-            labelColor: Colors.white,
-            unselectedLabelColor: Colors.white70,
-            indicatorColor: Colors.white,
-            tabs: [
+          bottom: TabBar(
+            labelColor: onPrimary,
+            unselectedLabelColor: onPrimary.withValues(alpha: 0.75),
+            indicatorColor: onPrimary,
+            tabs: const [
               Tab(text: 'Asistencia'),
               Tab(text: 'Acciones admin.'),
             ],

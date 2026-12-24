@@ -130,6 +130,7 @@ class _AdminOperatorsScreenState extends State<AdminOperatorsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: const Text('Hermanos de recepción')),
       floatingActionButton: FloatingActionButton.extended(
@@ -171,7 +172,9 @@ class _AdminOperatorsScreenState extends State<AdminOperatorsScreen> {
                           person.name,
                           style: TextStyle(
                             fontWeight: FontWeight.w600,
-                            color: person.active ? null : Colors.black45,
+                            color: person.active
+                              ? null
+                              : scheme.onSurface.withValues(alpha: 0.45),
                           ),
                         ),
                         subtitle: Text(

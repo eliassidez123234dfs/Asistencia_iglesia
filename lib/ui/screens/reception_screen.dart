@@ -128,15 +128,19 @@ class _ReceptionScreenState extends State<ReceptionScreen>
               builder: (context, snapshot) {
                 final pending = snapshot.data ?? 0;
                 if (pending == 0) return const SizedBox.shrink();
+                final pendingColor = syncColor(
+                  SyncStatus.pending,
+                  brightness: Theme.of(context).brightness,
+                );
                 return Container(
                   width: double.infinity,
-                  color: syncColor(SyncStatus.pending).withValues(alpha: 0.12),
+                  color: pendingColor.withValues(alpha: 0.12),
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   child: Row(
                     children: [
                       Icon(Icons.cloud_upload_outlined,
-                          size: 18, color: syncColor(SyncStatus.pending)),
+                          size: 18, color: pendingColor),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -144,7 +148,7 @@ class _ReceptionScreenState extends State<ReceptionScreen>
                               ? '1 cambio pendiente de sincronizar'
                               : '${pending.humanizedCount()} cambios pendientes de sincronizar',
                           style: TextStyle(
-                            color: syncColor(SyncStatus.pending),
+                            color: pendingColor,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -219,8 +223,16 @@ class _DateNavigator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Container(
-      color: Colors.white,
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLowest,
+        border: Border(
+          bottom: BorderSide(
+            color: scheme.outlineVariant.withValues(alpha: 0.5),
+          ),
+        ),
+      ),
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
       child: Row(
         children: [
@@ -232,7 +244,7 @@ class _DateNavigator extends StatelessWidget {
           Expanded(
             child: InkWell(
               onTap: onPick,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(12),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Column(
@@ -251,13 +263,21 @@ class _DateNavigator extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 4),
-                        const Icon(Icons.calendar_month_outlined, size: 18),
+                        Icon(
+                          Icons.calendar_month_outlined,
+                          size: 18,
+                          color: scheme.primary,
+                        ),
                       ],
                     ),
                     if (isToday)
-                      const Text(
+                      Text(
                         'Hoy',
-                        style: TextStyle(fontSize: 12, color: Colors.black54),
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: scheme.primary,
+                        ),
                       ),
                   ],
                 ),
@@ -287,9 +307,10 @@ class _OccurrenceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final record = item.record;
     final leader = item.service.leader;
+    final scheme = Theme.of(context).colorScheme;
     return Card(
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(18),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(14),
@@ -304,14 +325,15 @@ class _OccurrenceCard extends StatelessWidget {
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(8),
+                      color: scheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
                       item.occurrence.scheduledTime,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
+                        color: scheme.onPrimaryContainer,
                       ),
                     ),
                   ),
@@ -332,15 +354,15 @@ class _OccurrenceCard extends StatelessWidget {
                           (leader == null || leader.isEmpty)
                               ? 'Responsable del culto: sin asignar'
                               : 'Responsable del culto: $leader',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
-                            color: Colors.black87,
+                            color: scheme.onSurfaceVariant,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const Icon(Icons.chevron_right),
+                  Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
                 ],
               ),
               const SizedBox(height: 12),
@@ -349,12 +371,15 @@ class _OccurrenceCard extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: Colors.grey.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(8),
+                    color: scheme.secondaryContainer,
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Text(
+                  child: Text(
                     'Sin registrar · toque para ingresar el total',
-                    style: TextStyle(fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: scheme.onSecondaryContainer,
+                    ),
                   ),
                 )
               else ...[
@@ -373,7 +398,9 @@ class _OccurrenceCard extends StatelessWidget {
                         child: Text(
                           'Registró: ${item.recorder!.name}',
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Colors.black87),
+                          style: TextStyle(
+                            color: scheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
                   ],
@@ -396,13 +423,18 @@ class _EmptyDay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.event_busy_outlined, size: 52, color: Colors.black38),
+            Icon(
+              Icons.event_busy_outlined,
+              size: 52,
+              color: scheme.onSurfaceVariant.withValues(alpha: 0.6),
+            ),
             const SizedBox(height: 12),
             const Text(
               'No hay cultos configurados para este día.',
@@ -410,10 +442,10 @@ class _EmptyDay extends StatelessWidget {
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Administración debe crear los cultos, sus horarios y responsables.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.black54),
+              style: TextStyle(color: scheme.onSurfaceVariant),
             ),
             const SizedBox(height: 16),
             OutlinedButton.icon(

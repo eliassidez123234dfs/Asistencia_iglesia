@@ -167,7 +167,10 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                   const SizedBox(height: 6),
                   Text(
                     row.record.lastError!,
-                    style: const TextStyle(color: Colors.redAccent, fontSize: 13),
+                    style: TextStyle(
+                      color: Theme.of(sheetContext).colorScheme.error,
+                      fontSize: 13,
+                    ),
                   ),
                 ],
                 const SizedBox(height: 14),
@@ -212,13 +215,22 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
         .length;
     final errors =
         _rows.where((r) => r.record.syncStatus == SyncStatus.error).length;
+    final scheme = Theme.of(context).colorScheme;
+    final brightness = Theme.of(context).brightness;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Informes')),
       body: Column(
         children: [
           Container(
-            color: Colors.white,
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerLowest,
+              border: Border(
+                bottom: BorderSide(
+                  color: scheme.outlineVariant.withValues(alpha: 0.5),
+                ),
+              ),
+            ),
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -349,33 +361,45 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                                 children: [
                                   _CountBadge(
                                     label: 'Pendientes: ${pending.humanizedCount()}',
-                                    color: syncColor(SyncStatus.pending),
+                                    color: syncColor(
+                                      SyncStatus.pending,
+                                      brightness: brightness,
+                                    ),
                                   ),
                                   _CountBadge(
                                     label: 'Sincronizados: ${synced.humanizedCount()}',
-                                    color: syncColor(SyncStatus.synced),
+                                    color: syncColor(
+                                      SyncStatus.synced,
+                                      brightness: brightness,
+                                    ),
                                   ),
                                   if (conflicts > 0)
                                     _CountBadge(
                                       label: 'Conflictos: ${conflicts.humanizedCount()}',
-                                      color: syncColor(SyncStatus.conflict),
+                                      color: syncColor(
+                                        SyncStatus.conflict,
+                                        brightness: brightness,
+                                      ),
                                     ),
                                   if (errors > 0)
                                     _CountBadge(
                                       label: 'Errores: ${errors.humanizedCount()}',
-                                      color: syncColor(SyncStatus.error),
+                                      color: syncColor(
+                                        SyncStatus.error,
+                                        brightness: brightness,
+                                      ),
                                     ),
                                 ],
                               ),
                               if (pending > 0)
-                                const Padding(
-                                  padding: EdgeInsets.only(top: 8),
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 8),
                                   child: Text(
                                     'Los datos pendientes o con error no han sido '
                                     'confirmados por el servidor.',
                                     style: TextStyle(
                                       fontSize: 12,
-                                      color: Colors.black54,
+                                      color: scheme.onSurfaceVariant,
                                     ),
                                   ),
                                 ),

@@ -38,7 +38,7 @@ class _VersionIndicatorState extends State<VersionIndicator> {
         fontSize: 12,
         fontWeight: FontWeight.w500,
         fontFeatures: const [FontFeature.tabularFigures()],
-        color: Colors.grey.shade500,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
     );
   }

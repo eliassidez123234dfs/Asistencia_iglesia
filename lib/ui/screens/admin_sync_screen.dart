@@ -168,6 +168,8 @@ class _AdminSyncScreenState extends State<AdminSyncScreen> {
     final conflictRecords = _recordCounts[SyncStatus.conflict] ?? 0;
     final errorRecords = _recordCounts[SyncStatus.error] ?? 0;
     final configured = _url.text.trim().isNotEmpty;
+    final scheme = Theme.of(context).colorScheme;
+    final brightness = Theme.of(context).brightness;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Sincronización')),
@@ -210,7 +212,10 @@ class _AdminSyncScreenState extends State<AdminSyncScreen> {
                           'guardado localmente.',
                           style: TextStyle(
                             fontSize: 12,
-                            color: syncColor(SyncStatus.pending),
+                            color: syncColor(
+                              SyncStatus.pending,
+                              brightness: brightness,
+                            ),
                           ),
                         ),
                       ],
@@ -223,12 +228,15 @@ class _AdminSyncScreenState extends State<AdminSyncScreen> {
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                 ),
                 const SizedBox(height: 6),
-                const Text(
+                Text(
                   'La URL y la clave pública (anon) se guardan en este '
                   'dispositivo, nunca en el código. La sincronización se '
                   'activa cuando el dueño configure el proyecto y se defina la '
                   'autorización remota segura.',
-                  style: TextStyle(fontSize: 13, color: Colors.black54),
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
@@ -273,17 +281,23 @@ class _AdminSyncScreenState extends State<AdminSyncScreen> {
                   const SizedBox(height: 20),
                   Text(
                     'Conflictos por resolver (${_conflicts.length.humanizedCount()})',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
-                      color: Color(0xFF7B1FA2),
+                      color: syncColor(
+                        SyncStatus.conflict,
+                        brightness: brightness,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
+                  Text(
                     'Se conservan ambas versiones. Elija cuál debe prevalecer; '
                     'la decisión queda auditada en la operación enviada.',
-                    style: TextStyle(fontSize: 13, color: Colors.black54),
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   for (final conflict in _conflicts)
@@ -360,10 +374,19 @@ class _AdminSyncScreenState extends State<AdminSyncScreen> {
                                   ? Icons.error_outline
                                   : Icons.schedule,
                           color: op.status == OutboxStatus.sent
-                              ? syncColor(SyncStatus.synced)
+                              ? syncColor(
+                                  SyncStatus.synced,
+                                  brightness: brightness,
+                                )
                               : op.status == OutboxStatus.failed
-                                  ? syncColor(SyncStatus.error)
-                                  : syncColor(SyncStatus.pending),
+                                  ? syncColor(
+                                      SyncStatus.error,
+                                      brightness: brightness,
+                                    )
+                                  : syncColor(
+                                      SyncStatus.pending,
+                                      brightness: brightness,
+                                    ),
                         ),
                         title: Text(
                           '${op.entity} · ${op.operation}',

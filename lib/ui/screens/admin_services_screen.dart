@@ -55,6 +55,7 @@ class _AdminServicesScreenState extends State<AdminServicesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: const Text('Cultos')),
       floatingActionButton: FloatingActionButton.extended(
@@ -90,13 +91,17 @@ class _AdminServicesScreenState extends State<AdminServicesScreen> {
                           service.recurrence == Recurrence.weekly
                               ? Icons.repeat
                               : Icons.event,
-                          color: service.active ? null : Colors.black38,
+                          color: service.active
+                              ? null
+                              : scheme.onSurface.withValues(alpha: 0.38),
                         ),
                         title: Text(
                           service.name,
                           style: TextStyle(
                             fontWeight: FontWeight.w600,
-                            color: service.active ? null : Colors.black45,
+                            color: service.active
+                                ? null
+                                : scheme.onSurface.withValues(alpha: 0.45),
                           ),
                         ),
                         subtitle: Column(

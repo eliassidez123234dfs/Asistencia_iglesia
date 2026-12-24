@@ -82,6 +82,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
       ),
     ];
 
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: const Text('Administración')),
       body: ListView(
@@ -95,21 +96,24 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
               margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFFFFF4E0),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFE0A030)),
+                color: scheme.secondaryContainer,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: scheme.secondary),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.cloud_upload_outlined,
-                      color: Color(0xFFB26A00)),
+                  Icon(Icons.cloud_upload_outlined,
+                      color: scheme.onSecondaryContainer),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       _pending == 1
                           ? '1 cambio guardado en el dispositivo, pendiente de sincronizar.'
                           : '${_pending.humanizedCount()} cambios guardados en el dispositivo, pendientes de sincronizar.',
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: scheme.onSecondaryContainer,
+                      ),
                     ),
                   ),
                 ],
@@ -118,13 +122,22 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
           for (final entry in tiles)
             Card(
               child: ListTile(
-                leading: Icon(entry.icon),
+                leading: Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: scheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(entry.icon, color: scheme.onPrimaryContainer),
+                ),
                 title: Text(
                   entry.title,
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 subtitle: Text(entry.subtitle),
-                trailing: const Icon(Icons.chevron_right),
+                trailing: Icon(Icons.chevron_right,
+                    color: scheme.onSurfaceVariant),
                 onTap: () => _open(entry.builder()),
               ),
             ),

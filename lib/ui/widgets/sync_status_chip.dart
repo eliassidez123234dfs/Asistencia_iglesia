@@ -11,7 +11,10 @@ class SyncStatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = syncColor(status);
+    final color = syncColor(
+      status,
+      brightness: Theme.of(context).brightness,
+    );
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: compact ? 8 : 10,
