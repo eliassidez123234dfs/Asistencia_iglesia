@@ -64,6 +64,16 @@ flutter build apk --release
 El APK queda en `build/app/outputs/flutter-apk/app-release.apk`. Es un artefacto de
 compilación y no se incluye en el repositorio.
 
+### Probar en el equipo (sin teléfono)
+
+```bash
+./run_web.sh
+```
+
+Abre la app en Chrome en `http://localhost:8080` usando SQLite en el navegador
+(`sqflite_common_ffi_web`). La primera vez descarga los recursos de SQLite web
+si faltan.
+
 ## Calidad
 
 - `flutter analyze` sin advertencias.

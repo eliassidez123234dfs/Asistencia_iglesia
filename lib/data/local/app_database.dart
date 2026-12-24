@@ -1,10 +1,13 @@
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
+import 'web_database_factory_stub.dart'
+    if (dart.library.js_interop) 'web_database_factory.dart';
+
 /// Base de datos local SQLite: fuente inmediata de verdad (RNF-01, RNF-02).
 class AppDatabase {
   AppDatabase({DatabaseFactory? factory, String? path})
-      : _factory = factory ?? databaseFactory,
+      : _factory = factory ?? createPlatformDatabaseFactory(),
         _databasePath = path;
 
   final DatabaseFactory _factory;
@@ -16,7 +19,8 @@ class AppDatabase {
   Future<Database> get database async {
     final existing = _db;
     if (existing != null) return existing;
-    final dbPath = _databasePath ?? p.join(await getDatabasesPath(), 'iglesia.db');
+    final dbPath =
+        _databasePath ?? p.join(await _factory.getDatabasesPath(), 'iglesia.db');
     final db = await _factory.openDatabase(
       dbPath,
       options: OpenDatabaseOptions(
